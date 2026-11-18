@@ -11,7 +11,9 @@ import {
   Zap, 
   Scissors,
   Check,
-  Eye
+  Eye,
+  Upload,
+  Trash2
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { PRESET_IMAGE_OPTIONS } from '../../data/initialProducts';
@@ -98,6 +100,48 @@ export const AddProductModal = () => {
 
   const activeImg = customImage.trim() || image;
   const discountPct = calculateDiscount(Number(price) || 0, Number(discountPrice) || null);
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert(lang === 'bn' ? 'অনুগ্রহ করে একটি ছবি ফাইল নির্বাচন করুন' : 'Please select an image file');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new window.Image();
+      img.onload = () => {
+        // Compress slightly via canvas to keep size performant
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+        const maxDimension = 1200;
+
+        if (width > maxDimension || height > maxDimension) {
+          if (width > height) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          } else {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const compressedDataUrl = canvas.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.85);
+        setCustomImage(compressedDataUrl);
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -325,13 +369,68 @@ export const AddProductModal = () => {
                 ))}
               </div>
 
-              <input
-                type="url"
-                placeholder={lang === 'bn' ? "অথবা কাস্টম ইমেজ লিংক (URL) দিন..." : "Or paste custom image URL..."}
-                value={customImage}
-                onChange={(e) => setCustomImage(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-xs focus:outline-none"
-              />
+              {/* Direct Image File Upload */}
+              <div className="mt-2.5">
+                <input
+                  type="file"
+                  id="custom-product-image-upload"
+                  accept="image/*"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                />
+
+                {customImage ? (
+                  <div className="flex items-center justify-between p-3 rounded-xl border border-teal-500/50 bg-teal-50/50 dark:bg-teal-950/20">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={customImage}
+                        alt="Uploaded preview"
+                        className="w-11 h-11 rounded-lg object-cover border border-teal-500/30 shrink-0"
+                      />
+                      <div>
+                        <span className="text-xs font-bold text-teal-800 dark:text-teal-300 block">
+                          {lang === 'bn' ? '✓ কাস্টম ছবি আপলোড হয়েছে' : '✓ Custom image uploaded'}
+                        </span>
+                        <span className="text-[11px] text-slate-400">
+                          {lang === 'bn' ? 'এই ছবিটি পণ্যের ছবি হিসেবে ব্যবহৃত হবে' : 'This photo will be used as the product image'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <label
+                        htmlFor="custom-product-image-upload"
+                        className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold text-[11px] cursor-pointer transition-colors"
+                      >
+                        {lang === 'bn' ? 'পরিবর্তন করুন' : 'Change'}
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setCustomImage('')}
+                        className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/40 transition-colors"
+                        title={lang === 'bn' ? 'ছবিটি সরান' : 'Remove image'}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label
+                    htmlFor="custom-product-image-upload"
+                    className="flex flex-col items-center justify-center p-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-teal-500 dark:hover:border-teal-400 bg-slate-50 dark:bg-slate-800/40 cursor-pointer transition-all group"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-400 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+                      <Upload size={18} />
+                    </div>
+                    <span className="font-bold text-xs text-slate-800 dark:text-slate-200">
+                      {lang === 'bn' ? 'ডিভাইস থেকে সরাসরি ছবি আপলোড করুন' : 'Upload image directly from device'}
+                    </span>
+                    <span className="text-[10px] text-slate-400 mt-0.5">
+                      {lang === 'bn' ? 'JPG, PNG, WEBP (ক্লিক করে ছবি বাছাই করুন)' : 'JPG, PNG, WEBP (Click to select photo)'}
+                    </span>
+                  </label>
+                )}
+              </div>
             </div>
 
             {/* Technical Specs Notes */}
