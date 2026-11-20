@@ -1,5 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 
+// Default Supabase project credentials for Soft Dew (universal fallback across all devices)
+export const DEFAULT_SUPABASE_URL = 'https://lflvlgmddyyhfswqkwsh.supabase.co';
+export const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_ldu_JKUzv7kXuG7pvhjVlw_MiEYdVyc';
+
 // Get credentials from environment variables or custom local configuration
 const getSupabaseConfig = () => {
   const envUrl = import.meta.env.VITE_SUPABASE_URL || '';
@@ -14,8 +18,11 @@ const getSupabaseConfig = () => {
     // Ignore storage errors
   }
 
-  const url = (localUrl && localUrl.trim()) || (envUrl && envUrl.trim()) || '';
-  const key = (localKey && localKey.trim()) || (envKey && envKey.trim()) || '';
+  let url = (localUrl && localUrl.trim()) || (envUrl && envUrl.trim()) || DEFAULT_SUPABASE_URL;
+  if (url) {
+    url = url.replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+  }
+  const key = (localKey && localKey.trim()) || (envKey && envKey.trim()) || DEFAULT_SUPABASE_ANON_KEY;
 
   return { url, key };
 };

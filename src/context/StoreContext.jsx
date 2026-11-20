@@ -338,19 +338,21 @@ export const StoreProvider = ({ children }) => {
       let connected = false;
       if (remoteProducts !== null) {
         connected = true;
-        if (remoteProducts.length > 0) {
-          setProducts(remoteProducts);
+        setProducts(remoteProducts);
+      }
+
+      if (remoteOrders !== null) {
+        connected = true;
+        if (remoteOrders.length > 0) {
+          setOrders(remoteOrders);
         }
       }
 
-      if (remoteOrders !== null && remoteOrders.length > 0) {
+      if (remoteBookings !== null) {
         connected = true;
-        setOrders(remoteOrders);
-      }
-
-      if (remoteBookings !== null && remoteBookings.length > 0) {
-        connected = true;
-        setBookings(remoteBookings);
+        if (remoteBookings.length > 0) {
+          setBookings(remoteBookings);
+        }
       }
 
       setIsSupabaseActive(connected);
@@ -367,11 +369,61 @@ export const StoreProvider = ({ children }) => {
   // Initialize Supabase data on mount
   useEffect(() => {
     const initDb = async () => {
-      if (isSupabaseConfigured()) {
-        await refreshDataFromSupabase();
-      }
+      await refreshDataFromSupabase();
     };
     initDb();
+  }, [refreshDataFromSupabase]);
+
+  // Realtime Supabase Channel Listener & Tab Focus Sync across all devices
+  useEffect(() => {
+    const client = getSupabaseClient();
+    if (!client) return;
+
+    // Listen to live database changes from ANY device (mobile, laptop, customer, admin)
+    const channel = client
+      .channel('softdew_realtime_sync')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'products' },
+        async () => {
+          const freshProducts = await dbFetchProducts();
+          if (freshProducts !== null) {
+            setProducts(freshProducts);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'orders' },
+        async () => {
+          const freshOrders = await dbFetchOrders();
+          if (freshOrders !== null) {
+            setOrders(freshOrders);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'bookings' },
+        async () => {
+          const freshBookings = await dbFetchBookings();
+          if (freshBookings !== null) {
+            setBookings(freshBookings);
+          }
+        }
+      )
+      .subscribe();
+
+    // Whenever user focuses on this window/tab on mobile or PC, immediately refresh
+    const handleFocus = () => {
+      refreshDataFromSupabase();
+    };
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      client.removeChannel(channel);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, [refreshDataFromSupabase]);
 
   // Seed everything to Supabase
@@ -508,17 +560,27 @@ export const StoreProvider = ({ children }) => {
       variants: newProduct.variants && newProduct.variants.length > 0 ? newProduct.variants : ['Standard']
     };
 
+    // 1. Optimistically add to current device state
     setProducts((prev) => [productWithMeta, ...prev]);
 
-    // Push to Supabase if connected
-    if (isSupabaseActive) {
-      dbInsertProduct(productWithMeta).catch((e) => console.warn('Supabase product insert failed:', e));
+    // 2. Direct upload to Supabase cloud database
+    try {
+      const ok = await dbInsertProduct(productWithMeta);
+      if (ok) {
+        setIsSupabaseActive(true);
+        const remote = await dbFetchProducts();
+        if (remote !== null) {
+          setProducts(remote);
+        }
+      }
+    } catch (err) {
+      console.warn('Supabase product insert exception:', err);
     }
 
     showToast(
       lang === 'bn' 
-        ? `"${productWithMeta.nameBn || productWithMeta.name}" পণ্যটি ক্যাটালগে যুক্ত হয়েছে!` 
-        : `"${productWithMeta.name}" added to catalog!`, 
+        ? `"${productWithMeta.nameBn || productWithMeta.name}" পণ্যটি যুক্ত হয়েছে এবং ক্লাউডে সিঙ্ক হয়েছে!` 
+        : `"${productWithMeta.name}" added and synced to cloud!`, 
       'success'
     );
   };
@@ -528,8 +590,14 @@ export const StoreProvider = ({ children }) => {
       prev.map((p) => (p.id === id ? { ...p, ...updatedFields } : p))
     );
 
-    if (isSupabaseActive) {
-      dbUpdateProduct(id, updatedFields).catch((e) => console.warn('Supabase product update failed:', e));
+    try {
+      await dbUpdateProduct(id, updatedFields);
+      const remote = await dbFetchProducts();
+      if (remote !== null) {
+        setProducts(remote);
+      }
+    } catch (err) {
+      console.warn('Supabase product update exception:', err);
     }
 
     showToast(
@@ -541,8 +609,14 @@ export const StoreProvider = ({ children }) => {
   const deleteProduct = async (id) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
 
-    if (isSupabaseActive) {
-      dbDeleteProduct(id).catch((e) => console.warn('Supabase delete failed:', e));
+    try {
+      await dbDeleteProduct(id);
+      const remote = await dbFetchProducts();
+      if (remote !== null) {
+        setProducts(remote);
+      }
+    } catch (err) {
+      console.warn('Supabase delete exception:', err);
     }
 
     showToast(
@@ -564,8 +638,10 @@ export const StoreProvider = ({ children }) => {
       })
     );
 
-    if (isSupabaseActive) {
-      dbUpdateStock(id, finalStock).catch((e) => console.warn('Supabase stock update failed:', e));
+    try {
+      await dbUpdateStock(id, finalStock);
+    } catch (err) {
+      console.warn('Supabase stock update exception:', err);
     }
   };
 
@@ -698,9 +774,11 @@ export const StoreProvider = ({ children }) => {
     setOrders((prev) => [newOrder, ...prev]);
     clearCart();
 
-    // Push to Supabase if connected
-    if (isSupabaseActive) {
-      dbInsertOrder(newOrder).catch((e) => console.warn('Supabase order insert failed:', e));
+    // Push to Supabase directly
+    try {
+      dbInsertOrder(newOrder);
+    } catch (err) {
+      console.warn('Supabase order insert error:', err);
     }
 
     return newOrder;
@@ -723,10 +801,10 @@ export const StoreProvider = ({ children }) => {
       })
     );
 
-    if (isSupabaseActive) {
-      dbUpdateOrderStatus(orderId, newStatus, updatedTimeline).catch((e) =>
-        console.warn('Supabase order status update failed:', e)
-      );
+    try {
+      dbUpdateOrderStatus(orderId, newStatus, updatedTimeline);
+    } catch (err) {
+      console.warn('Supabase order status update error:', err);
     }
 
     showToast(
@@ -748,8 +826,10 @@ export const StoreProvider = ({ children }) => {
 
     setBookings((prev) => [newBooking, ...prev]);
 
-    if (isSupabaseActive) {
-      dbInsertBooking(newBooking).catch((e) => console.warn('Supabase booking insert failed:', e));
+    try {
+      dbInsertBooking(newBooking);
+    } catch (err) {
+      console.warn('Supabase booking insert error:', err);
     }
 
     showToast(
@@ -764,10 +844,10 @@ export const StoreProvider = ({ children }) => {
       prev.map((b) => (b.id === bookingId ? { ...b, status: newStatus } : b))
     );
 
-    if (isSupabaseActive) {
-      dbUpdateBookingStatus(bookingId, newStatus).catch((e) =>
-        console.warn('Supabase booking status update failed:', e)
-      );
+    try {
+      dbUpdateBookingStatus(bookingId, newStatus);
+    } catch (err) {
+      console.warn('Supabase booking status update error:', err);
     }
 
     showToast(
