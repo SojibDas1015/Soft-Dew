@@ -39,7 +39,8 @@ export const CategoryRail = () => {
     toggleTheme,
     setIsTrackOrderOpen,
     setIsWishlistOpen,
-    openDashboard
+    openDashboard,
+    setSelectedProductForDetail
   } = useStore();
 
   if (!isCategoryRailOpen) return null;
@@ -60,13 +61,16 @@ export const CategoryRail = () => {
   };
 
   const handleSelectCat = (catId) => {
+    setSelectedProductForDetail(null);
     setSelectedCategory(catId);
     setActiveView('store');
     setIsCategoryRailOpen(false);
-    const prodEl = document.getElementById('products-catalog-section');
-    if (prodEl) {
-      prodEl.scrollIntoView({ behavior: 'smooth' });
-    }
+    setTimeout(() => {
+      const prodEl = document.getElementById('products-catalog-section');
+      if (prodEl) {
+        prodEl.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 50);
   };
 
   return (

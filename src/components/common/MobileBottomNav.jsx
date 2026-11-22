@@ -12,6 +12,7 @@ export const MobileBottomNav = () => {
     setIsTrackOrderOpen,
     openDashboard,
     isAdminAuthenticated,
+    setSelectedProductForDetail,
     lang
   } = useStore();
 
@@ -29,7 +30,11 @@ export const MobileBottomNav = () => {
       <div className="flex items-center justify-around">
         {/* Home / Shop */}
         <button
-          onClick={() => { setActiveView('store'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          onClick={() => {
+            setSelectedProductForDetail(null);
+            setActiveView('store');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
             activeView === 'store' 
               ? 'text-teal-700 dark:text-teal-400 font-bold' 

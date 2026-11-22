@@ -3,7 +3,17 @@ import { Scissors, Phone, Mail, MapPin, ShieldCheck, Truck, Headphones, External
 import { useStore } from '../../context/StoreContext';
 
 export const Footer = () => {
-  const { setActiveView, setSelectedCategory, setIsTrackOrderOpen, lang } = useStore();
+  const { setActiveView, setSelectedCategory, setIsTrackOrderOpen, setSelectedProductForDetail, openDashboard, lang } = useStore();
+
+  const handleCatClick = (catId) => {
+    setSelectedProductForDetail(null);
+    setActiveView('store');
+    setSelectedCategory(catId);
+    setTimeout(() => {
+      const el = document.getElementById('products-catalog-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 50);
+  };
 
   return (
     <footer className="bg-slate-950 text-slate-400 border-t border-slate-800 text-xs">
@@ -57,7 +67,7 @@ export const Footer = () => {
             <ul className="space-y-2 text-xs">
               <li>
                 <button 
-                  onClick={() => { setActiveView('store'); setSelectedCategory('scissors-razors'); }}
+                  onClick={() => handleCatClick('scissors-razors')}
                   className="hover:text-emerald-400 transition-colors"
                 >
                   {lang === 'bn' ? 'কাঁচি ও রেজর ব্লেড' : 'Pro Scissors & Razors'}
@@ -65,7 +75,7 @@ export const Footer = () => {
               </li>
               <li>
                 <button 
-                  onClick={() => { setActiveView('store'); setSelectedCategory('trimmers-clippers'); }}
+                  onClick={() => handleCatClick('trimmers-clippers')}
                   className="hover:text-emerald-400 transition-colors"
                 >
                   {lang === 'bn' ? 'ট্রিমার ও ক্লিপার' : 'Trimmers & Hair Clippers'}
@@ -73,7 +83,7 @@ export const Footer = () => {
               </li>
               <li>
                 <button 
-                  onClick={() => { setActiveView('store'); setSelectedCategory('hair-color'); }}
+                  onClick={() => handleCatClick('hair-color')}
                   className="hover:text-emerald-400 transition-colors"
                 >
                   {lang === 'bn' ? 'সেলুন হেয়ার কালার' : 'Salon Hair Colors'}
@@ -81,7 +91,7 @@ export const Footer = () => {
               </li>
               <li>
                 <button 
-                  onClick={() => { setActiveView('store'); setSelectedCategory('hair-dryers'); }}
+                  onClick={() => handleCatClick('hair-dryers')}
                   className="hover:text-emerald-400 transition-colors"
                 >
                   {lang === 'bn' ? 'হেয়ার ড্রায়ার ও স্ট্রেইটনার' : 'Hair Dryers & Straighteners'}
@@ -89,7 +99,7 @@ export const Footer = () => {
               </li>
               <li>
                 <button 
-                  onClick={() => { setActiveView('store'); setSelectedCategory('salon-furniture'); }}
+                  onClick={() => handleCatClick('salon-furniture')}
                   className="hover:text-emerald-400 transition-colors"
                 >
                   {lang === 'bn' ? 'সেলুন সেটআপ ও ফার্নিচার' : 'Salon Chairs & Setup'}
@@ -119,7 +129,7 @@ export const Footer = () => {
               </li>
               <li>
                 <button 
-                  onClick={() => setActiveView('dashboard')}
+                  onClick={() => openDashboard()}
                   className="hover:text-emerald-400 transition-colors"
                 >
                   {lang === 'bn' ? 'ক্লায়েন্ট সেলার ড্যাশবোর্ড' : 'Client Vendor Center'}

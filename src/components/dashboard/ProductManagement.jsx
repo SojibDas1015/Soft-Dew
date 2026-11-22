@@ -23,6 +23,7 @@ export const ProductManagement = () => {
     setEditingProduct,
     setIsAddProductModalOpen,
     setSelectedProductForDetail,
+    setActiveView,
     currency,
     lang
   } = useStore();
@@ -217,7 +218,10 @@ export const ProductManagement = () => {
                         <div className="flex items-center justify-end gap-1.5">
                           {/* Preview on store */}
                           <button
-                            onClick={() => setSelectedProductForDetail(p)}
+                            onClick={() => {
+                              setSelectedProductForDetail(p);
+                              setActiveView('store');
+                            }}
                             className="p-1.5 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                             title="Preview on storefront"
                           >

@@ -20,7 +20,13 @@ import { AdminLoginModal } from './components/dashboard/AdminLoginModal';
 import './App.css';
 
 const MainAppContent = () => {
-  const { activeView, toast, isAdminAuthenticated, setIsAdminLoginModalOpen } = useStore();
+  const {
+    activeView,
+    toast,
+    isAdminAuthenticated,
+    setIsAdminLoginModalOpen,
+    selectedProductForDetail
+  } = useStore();
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans selection:bg-teal-500 selection:text-white">
@@ -32,7 +38,9 @@ const MainAppContent = () => {
 
       {/* 3. Main Dynamic View Container */}
       <main className="flex-1 pb-16 md:pb-0">
-        {activeView === 'store' && <Storefront />}
+        {activeView === 'store' && (
+          selectedProductForDetail ? <ProductDetailModal /> : <Storefront />
+        )}
         {activeView === 'services' && (
           <div className="py-6 animate-fade-in">
             <SalonServices />
@@ -67,8 +75,7 @@ const MainAppContent = () => {
         )}
       </main>
 
-      {/* 4. Interactive Drawers & Feature Modals */}
-      <ProductDetailModal />
+      {/* 4. Interactive Drawers & Feature Modals (No popup for Product Details!) */}
       <VisualSearchModal />
       <TrackOrderModal />
       <CompareModal />

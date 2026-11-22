@@ -1,14 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { 
   Sparkles, 
-  Search, 
   X, 
-  Filter, 
-  SlidersHorizontal,
   Scissors,
-  CheckCircle2,
-  Package,
-  Layers,
   Phone,
   Flame,
   Award,
@@ -21,7 +15,8 @@ import {
   BatteryCharging,
   FlaskConical,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  ArrowRight
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { HeroBanner } from './HeroBanner';
@@ -29,6 +24,7 @@ import { TrustBanner } from '../common/TrustBanner';
 import { CategoryScroller } from './CategoryScroller';
 import { FlashDeals } from './FlashDeals';
 import { ProductCard } from './ProductCard';
+import { ReviewsSection } from './ReviewsSection';
 import { BRANDS, CATEGORIES } from '../../data/categories';
 import { toBengaliDigits } from '../../utils/formatters';
 
@@ -55,7 +51,6 @@ export const Storefront = () => {
     setSelectedBrand,
     searchQuery, 
     setSearchQuery,
-    setSelectedProductForDetail,
     lang 
   } = useStore();
 
@@ -97,77 +92,22 @@ export const Storefront = () => {
     if (sortBy === 'rating') {
       return (b.rating || 5) - (a.rating || 5);
     }
-    return 0; // Default featured
+    return 0;
   });
-
-  // Best Sellers subset (SalonixBD: "সবচেয়ে বেশি বিক্রি হয়েছে")
-  const bestSellers = products.slice(0, 4);
 
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
-      {/* 1. Hero Luxury Slider */}
-      <HeroBanner />
+      {/* 1. Compact Hero Banner */}
+      {!searchQuery && <HeroBanner />}
 
-      {/* 2. Trust Assurance Strip */}
-      <TrustBanner />
-
-      {/* 3. Category Grid & Promo Split Cards */}
+      {/* 2. Clean Category Icon Slider (Immediately accessible) */}
       <CategoryScroller />
 
-      {/* 4. Live Flash Deals Neon Bar (Matching SalonixBD) */}
-      {!searchQuery && selectedCategory === 'all' && <FlashDeals />}
-
-      {/* 5. Combo Offers & All-in-One Max Bundle Strip */}
-      {!searchQuery && selectedCategory === 'all' && (
-        <section className="py-10 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800">
-          <div className="container mx-auto px-4">
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-950 p-6 sm:p-10 text-white shadow-xl">
-              <div className="relative z-10 max-w-xl">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase mb-3">
-                  <Flame size={14} className="fill-slate-950" />
-                  {lang === 'bn' ? 'অল ইন ওয়ান ম্যাক্স কম্বো' : 'All-in-One Max Bundle'}
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-black mb-2.5 leading-tight">
-                  {lang === 'bn' ? 'সম্পূর্ণ নতুন সেলুন সেটআপ সুপার প্যাকেজ' : 'Complete Master Salon Launch Package'}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-200 mb-6 leading-relaxed">
-                  {lang === 'bn' 
-                    ? '২টি হাইড্রোলিক চেয়ার, ১টি হেভি হেয়ার ড্রায়ার, ১টি কেমেই রিচার্জেবল ক্লিপার, ২টি কাঁচি এবং ১টি হেয়ার কালার কিট সহ বিশেষ পাইকারি অফার!'
-                    : '2 Hydraulic Chairs, 1 AC Hair Dryer, 1 Kemei Turbo Clipper, 2 Japanese Shears and Hair Color Starter Kit with factory warranty.'}
-                </p>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href="https://wa.me/8801787876695?text=Hello%20SoftDew%2C%20I%20am%20interested%20in%20the%20All-in-One%20Salon%20Setup%20Package"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center gap-2 shadow-lg shadow-amber-400/20 transition-all active:scale-95"
-                  >
-                    <Phone size={15} />
-                    <span>{lang === 'bn' ? 'প্যাকেজ কোটেশন নিন (হোয়াটসঅ্যাপ)' : 'Get Wholesale Quote'}</span>
-                  </a>
-                  <button
-                    onClick={() => {
-                      setSelectedCategory('salon-furniture');
-                      const prodSection = document.getElementById('products-catalog-section');
-                      if (prodSection) prodSection.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 transition-all"
-                  >
-                    {lang === 'bn' ? 'ফার্নিচার দেখুন' : 'Explore Furniture'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 6. Main Products Catalog Section (All Products, Best Sellers & Brand Filter) */}
-      <section id="products-catalog-section" className="py-12">
+      {/* 3. MAIN PRODUCTS CATALOG IMMEDIATELY HERE (Optimal Shopping UX!) */}
+      <section id="products-catalog-section" className="py-10">
         <div className="container mx-auto px-4">
           {/* Section Header with Category & Sort Controls */}
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
               <div className="flex items-center gap-1.5 text-xs font-bold text-teal-700 dark:text-teal-400 uppercase tracking-wider mb-1">
                 <Scissors size={14} />
@@ -175,7 +115,7 @@ export const Storefront = () => {
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                 {selectedCategory === 'all'
-                  ? (lang === 'bn' ? 'সবচেয়ে বেশি বিক্রি হয়েছে ও নির্বাচিত পণ্য' : 'Bestsellers & Complete Collection')
+                  ? (lang === 'bn' ? 'আমাদের নির্বাচিত সেলুন পণ্যসমূহ' : 'Featured Salon Products')
                   : (lang === 'bn' ? `${selectedCategoryLabel} কালেকশন` : `${selectedCategoryLabel} Selection`)}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -217,7 +157,7 @@ export const Storefront = () => {
           {/* Brand Filter Pills Bar */}
           <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-6 custom-scrollbar text-xs">
             <span className="font-bold text-slate-400 shrink-0 text-[11px] uppercase tracking-wider mr-1">
-              {lang === 'bn' ? 'ব্র্যান্ড ফিল্টার:' : 'Filter Brand:'}
+              {lang === 'bn' ? 'ব্র্যান্ড:' : 'Brand:'}
             </span>
             <button
               onClick={() => setSelectedBrand('all')}
@@ -248,7 +188,7 @@ export const Storefront = () => {
             })}
           </div>
 
-          {/* Active Search / Filter Indicator */}
+          {/* Active Search Indicator */}
           {searchQuery && (
             <div className="mb-6 p-3 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900/60 flex items-center justify-between text-xs text-teal-900 dark:text-teal-200">
               <span>
@@ -294,8 +234,129 @@ export const Storefront = () => {
         </div>
       </section>
 
-      {/* 7. Brand Partners Slider */}
-      <section className="py-12 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+      {/* 4. Live Flash Deals Slider (Shown cleanly after main products) */}
+      {!searchQuery && selectedCategory === 'all' && <FlashDeals />}
+
+      {/* 5. Trust Assurance Strip */}
+      <TrustBanner />
+
+      {/* 6. Featured Promo Split Banners & Salon Setup Bundle (Below products for clean UX) */}
+      {!searchQuery && selectedCategory === 'all' && (
+        <section className="py-10 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800">
+          <div className="container mx-auto px-4 space-y-6">
+            {/* Two Split Banners */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div 
+                onClick={() => {
+                  setSelectedCategory('scrubs-facial');
+                  const el = document.getElementById('products-catalog-section');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="group relative overflow-hidden rounded-3xl h-44 sm:h-48 cursor-pointer shadow-md"
+              >
+                <img
+                  src="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80"
+                  alt="Beauty & K-Beauty"
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-teal-950/90 via-teal-900/70 to-transparent" />
+                <div className="relative z-10 h-full p-6 flex flex-col justify-center max-w-sm text-white">
+                  <span className="text-[11px] uppercase tracking-wider font-bold text-teal-300 mb-1">
+                    {lang === 'bn' ? 'অর্গানিক ফেসিয়াল কেয়ার' : 'Organic Skin Aesthetics'}
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-black mb-2 text-white">
+                    {lang === 'bn' ? 'বিউটি & K-Beauty ট্রিটমেন্ট' : 'Beauty & K-Beauty Glow'}
+                  </h3>
+                  <p className="text-xs text-slate-200 line-clamp-2 mb-3">
+                    {lang === 'bn' ? 'কোরিয়ান হাইড্রো-এক্সফোলিয়েটিং স্ক্রাব ও স্পা ফেস প্যাক' : 'Clinical scrubs and hydra-gel masks for parlor facial treatments.'}
+                  </p>
+                  <div className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 group-hover:translate-x-1 transition-transform">
+                    <span>{lang === 'bn' ? 'অর্ডার করুন' : 'Explore Now'}</span>
+                    <ArrowRight size={14} />
+                  </div>
+                </div>
+              </div>
+
+              <div 
+                onClick={() => {
+                  setSelectedCategory('scissors-razors');
+                  const el = document.getElementById('products-catalog-section');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="group relative overflow-hidden rounded-3xl h-44 sm:h-48 cursor-pointer shadow-md"
+              >
+                <img
+                  src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=800&q=80"
+                  alt="Salon Best Brands"
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-transparent" />
+                <div className="relative z-10 h-full p-6 flex flex-col justify-center max-w-sm text-white">
+                  <span className="text-[11px] uppercase tracking-wider font-bold text-amber-400 mb-1">
+                    {lang === 'bn' ? 'প্রফেশনাল গ্রেড' : 'Barbershop Grade'}
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-black mb-2 text-white">
+                    {lang === 'bn' ? 'সেলুন — সেরা ব্র্যান্ড পার্টনার' : 'Master Salon Shears & Tools'}
+                  </h3>
+                  <p className="text-xs text-slate-200 line-clamp-2 mb-3">
+                    {lang === 'bn' ? 'BS VIP গোল্ড কাঁচি, টনি অ্যান্ড গাই ও কেমেই অরিজিনাল টুলস' : 'Precision convex shears and heavy duty fade clippers direct from source.'}
+                  </p>
+                  <div className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 group-hover:translate-x-1 transition-transform">
+                    <span>{lang === 'bn' ? 'কালেকশন দেখুন' : 'View Shears'}</span>
+                    <ArrowRight size={14} />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* All-in-One Salon Setup Package Banner */}
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-950 p-6 sm:p-10 text-white shadow-xl">
+              <div className="relative z-10 max-w-xl">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase mb-3">
+                  <Flame size={14} className="fill-slate-950" />
+                  {lang === 'bn' ? 'অল ইন ওয়ান ম্যাক্স কম্বো' : 'All-in-One Max Bundle'}
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-black mb-2.5 leading-tight text-white">
+                  {lang === 'bn' ? 'সম্পূর্ণ নতুন সেলুন সেটআপ সুপার প্যাকেজ' : 'Complete Master Salon Launch Package'}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-200 mb-6 leading-relaxed">
+                  {lang === 'bn' 
+                    ? '২টি হাইড্রোলিক চেয়ার, ১টি হেভি হেয়ার ড্রায়ার, ১টি কেমেই রিচার্জেবল ক্লিপার, ২টি কাঁচি এবং ১টি হেয়ার কালার কিট সহ বিশেষ পাইকারি অফার!'
+                    : '2 Hydraulic Chairs, 1 AC Hair Dryer, 1 Kemei Turbo Clipper, 2 Japanese Shears and Hair Color Starter Kit with factory warranty.'}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href="https://wa.me/8801787876695?text=Hello%20SoftDew%2C%20I%20am%20interested%20in%20the%20All-in-One%20Salon%20Setup%20Package"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center gap-2 shadow-lg shadow-amber-400/20 transition-all active:scale-95"
+                  >
+                    <Phone size={15} />
+                    <span>{lang === 'bn' ? 'প্যাকেজ কোটেশন নিন (হোয়াটসঅ্যাপ)' : 'Get Wholesale Quote'}</span>
+                  </a>
+                  <button
+                    onClick={() => {
+                      setSelectedCategory('salon-furniture');
+                      const prodSection = document.getElementById('products-catalog-section');
+                      if (prodSection) prodSection.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 transition-all"
+                  >
+                    {lang === 'bn' ? 'ফার্নিচার দেখুন' : 'Explore Furniture'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 7. Customer Reviews & Trust Section */}
+      <ReviewsSection />
+
+      {/* 8. Brand Partners Slider */}
+      <section className="py-10 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
         <div className="container mx-auto px-4">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>

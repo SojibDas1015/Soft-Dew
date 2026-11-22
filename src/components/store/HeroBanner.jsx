@@ -69,7 +69,7 @@ export const HeroBanner = () => {
   };
 
   return (
-    <section className="relative overflow-hidden bg-slate-950 text-white min-h-[460px] md:min-h-[520px] flex items-center">
+    <section className="relative overflow-hidden bg-slate-950 text-white min-h-[280px] md:min-h-[340px] flex items-center">
       {/* Background Slides with crossfade */}
       {slides.map((s, idx) => (
         <div
@@ -91,21 +91,21 @@ export const HeroBanner = () => {
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/40 z-10" />
 
       {/* Main Slide Content */}
-      <div className="container mx-auto px-4 py-12 relative z-20">
+      <div className="container mx-auto px-4 py-8 md:py-10 relative z-20">
         <div className="max-w-2xl">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold mb-4 backdrop-blur-md">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold mb-3 backdrop-blur-md">
             <Zap size={14} className="text-amber-400 fill-amber-400" />
             <span>{lang === 'bn' ? slide.badgeBn : slide.badgeEn}</span>
           </div>
 
           {/* Heading */}
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight mb-4 text-white drop-shadow-sm">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-tight mb-3 text-white drop-shadow-sm">
             {lang === 'bn' ? slide.titleBn : slide.titleEn}
           </h1>
 
           {/* Subtitle */}
-          <p className="text-slate-300 text-sm md:text-base leading-relaxed mb-8 max-w-xl">
+          <p className="text-slate-200 text-xs sm:text-sm leading-relaxed mb-5 max-w-xl">
             {lang === 'bn' ? slide.subtitleBn : slide.subtitleEn}
           </p>
 
@@ -113,23 +113,23 @@ export const HeroBanner = () => {
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={handleCtaClick}
-              className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs md:text-sm flex items-center gap-2 shadow-lg shadow-emerald-700/30 active:scale-95 transition-all"
+              className="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-emerald-700/30 active:scale-95 transition-all"
             >
               <span>{lang === 'bn' ? slide.ctaBn : slide.ctaEn}</span>
-              <ArrowRight size={16} />
+              <ArrowRight size={15} />
             </button>
 
             <a
               href="tel:+8801787876695"
-              className="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white font-semibold text-xs md:text-sm flex items-center gap-2 transition-all"
+              className="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white font-semibold text-xs flex items-center gap-2 transition-all"
             >
-              <Phone size={15} className="text-emerald-400" />
+              <Phone size={14} className="text-emerald-400" />
               <span>01787876695</span>
             </a>
           </div>
 
           {/* Social Proof Metric Counters */}
-          <div className="mt-10 pt-6 border-t border-white/10 grid grid-cols-3 gap-4 max-w-lg">
+          <div className="mt-6 pt-4 border-t border-white/10 grid grid-cols-3 gap-4 max-w-md">
             <div>
               <div className="text-lg md:text-2xl font-black text-white font-mono">12,000+</div>
               <div className="text-[11px] text-slate-400">

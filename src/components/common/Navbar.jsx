@@ -41,7 +41,8 @@ export const Navbar = () => {
     toggleTheme,
     currency,
     isAdminAuthenticated,
-    openDashboard
+    openDashboard,
+    setSelectedProductForDetail
   } = useStore();
 
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -149,7 +150,11 @@ export const Navbar = () => {
           </button>
 
           <div
-            onClick={() => { setActiveView('store'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            onClick={() => {
+              setSelectedProductForDetail(null);
+              setActiveView('store');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             className="flex items-center gap-2.5 cursor-pointer group"
           >
             <img
@@ -187,7 +192,13 @@ export const Navbar = () => {
               type="text"
               placeholder={lang === 'bn' ? "আপনার সেলুনের প্রয়োজনীয় পণ্য বা ব্র্যান্ড খুঁজুন..." : "Search hair colors, clippers, chairs, scissors..."}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (e.target.value) {
+                  setSelectedProductForDetail(null);
+                  setActiveView('store');
+                }
+              }}
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setIsSearchFocused(false)}
               className="w-full px-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 bg-transparent focus:outline-none"
