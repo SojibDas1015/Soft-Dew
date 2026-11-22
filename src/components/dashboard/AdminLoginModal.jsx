@@ -84,8 +84,15 @@ export const AdminLoginModal = () => {
             <X size={16} />
           </button>
 
-          <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 mx-auto flex items-center justify-center mb-3 shadow-lg shadow-teal-900/40">
-            <Lock size={26} className="text-amber-300" />
+          <div className="relative w-16 h-16 mx-auto mb-3">
+            <img
+              src="/logo.jpg"
+              alt="Soft Dew"
+              className="w-16 h-16 rounded-full object-cover shadow-lg border-2 border-white/40 bg-white"
+            />
+            <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center shadow-md border border-white">
+              <Lock size={12} />
+            </div>
           </div>
 
           <h3 className="text-xl font-black tracking-tight">

@@ -62,16 +62,16 @@ export const Navbar = () => {
           {/* Hotline & WhatsApp */}
           <div className="flex items-center gap-4">
             <a
-              href="tel:+8801511008100"
+              href="tel:+8801787876695"
               className="flex items-center gap-1.5 hover:text-emerald-400 transition-colors"
             >
               <Phone size={12} className="text-emerald-400" />
               <span>
-                <strong className="text-white">{lang === 'bn' ? 'হটলাইন:' : 'Hotline:'}</strong> +880 1511-008100
+                <strong className="text-white">{lang === 'bn' ? 'হটলাইন:' : 'Hotline:'}</strong> 01787876695
               </span>
             </a>
             <a
-              href="https://wa.me/8801511008100"
+              href="https://wa.me/8801787876695"
               target="_blank"
               rel="noreferrer"
               className="hidden sm:flex items-center gap-1 text-emerald-400 hover:underline font-semibold"
@@ -152,9 +152,11 @@ export const Navbar = () => {
             onClick={() => { setActiveView('store'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
             className="flex items-center gap-2.5 cursor-pointer group"
           >
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-teal-800 via-teal-700 to-emerald-600 text-white flex items-center justify-center shadow-md shadow-teal-700/20 group-hover:scale-105 transition-transform">
-              <Scissors size={20} />
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="Soft Dew Beauty Solution"
+              className="w-11 h-11 rounded-full object-cover shadow-md border border-rose-200 dark:border-slate-700 bg-white group-hover:scale-105 transition-transform"
+            />
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">
@@ -165,7 +167,7 @@ export const Navbar = () => {
                 </span>
               </div>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">
-                {lang === 'bn' ? 'সেলুন ও পার্লার আইটেমের নির্ভরযোগ্য শপ' : 'Pro Salon & Barber Marketplace'}
+                {lang === 'bn' ? 'বিউটি সলিউশন ও সেলুন শপ' : 'Beauty Solution & Salon Shop'}
               </p>
             </div>
           </div>

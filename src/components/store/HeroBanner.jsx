@@ -120,11 +120,11 @@ export const HeroBanner = () => {
             </button>
 
             <a
-              href="tel:+8801511008100"
+              href="tel:+8801787876695"
               className="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white font-semibold text-xs md:text-sm flex items-center gap-2 transition-all"
             >
               <Phone size={15} className="text-emerald-400" />
-              <span>{lang === 'bn' ? '+৮৮০১৫১১০-০৮১০০' : '+8801511008100'}</span>
+              <span>01787876695</span>
             </a>
           </div>
 

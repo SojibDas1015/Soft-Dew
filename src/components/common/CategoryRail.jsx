@@ -38,7 +38,8 @@ export const CategoryRail = () => {
     theme,
     toggleTheme,
     setIsTrackOrderOpen,
-    setIsWishlistOpen
+    setIsWishlistOpen,
+    openDashboard
   } = useStore();
 
   if (!isCategoryRailOpen) return null;
@@ -81,15 +82,17 @@ export const CategoryRail = () => {
         {/* Rail Top Header */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/40">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-700 to-teal-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-teal-500/20">
-              ✂
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="Soft Dew"
+              className="w-10 h-10 rounded-full object-cover shadow-md border border-rose-200 dark:border-slate-700 bg-white"
+            />
             <div>
               <h3 className="font-bold text-slate-800 dark:text-white text-sm tracking-tight">
                 {lang === 'bn' ? 'সফট ডিউ বিডি' : 'Soft Dew BD'}
               </h3>
               <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-                {lang === 'bn' ? 'সেলুন আইটেমের নির্ভরযোগ্য শপ' : 'Reliable Salon Equipment'}
+                {lang === 'bn' ? 'বিউটি সলিউশন ও সেলুন শপ' : 'Beauty Solution & Salon Shop'}
               </p>
             </div>
           </div>
@@ -140,7 +143,7 @@ export const CategoryRail = () => {
           <button
             onClick={() => {
               setIsCategoryRailOpen(false);
-              setActiveView('dashboard');
+              openDashboard();
             }}
             className="flex items-center gap-2 p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-semibold hover:bg-emerald-100 transition-colors"
           >

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Zap, Clock, ShoppingCart, Heart, Flame, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Zap, Clock, ShoppingCart, Heart, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatPrice, calculateDiscount, toBengaliDigits } from '../../utils/formatters';
 
@@ -15,6 +15,12 @@ export const FlashDeals = () => {
   } = useStore();
 
   const flashProducts = products.filter((p) => p.isFlashDeal);
+  const sliderRef = useRef(null);
+
+  const scrollFlash = (dir) => {
+    if (!sliderRef.current) return;
+    sliderRef.current.scrollBy({ left: dir === 'left' ? -320 : 320, behavior: 'smooth' });
+  };
 
   // Live countdown timer state (e.g., 08h : 35m : 12s)
   const [timeLeft, setTimeLeft] = useState({
@@ -70,40 +76,62 @@ export const FlashDeals = () => {
             </div>
           </div>
 
-          {/* Countdown Clock */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-300 font-medium hidden sm:inline flex items-center gap-1">
-              <Clock size={13} className="text-amber-400" />
-              <span>{lang === 'bn' ? 'অফার শেষ হতে বাকি:' : 'Ends In:'}</span>
-            </span>
+          {/* Countdown Clock & Slider Arrows */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-300 font-medium hidden sm:inline flex items-center gap-1">
+                <Clock size={13} className="text-amber-400" />
+                <span>{lang === 'bn' ? 'অফার শেষ হতে বাকি:' : 'Ends In:'}</span>
+              </span>
 
-            <div className="flex items-center gap-1 font-mono">
-              <div className="bg-slate-950 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 text-center min-w-[42px] shadow-inner">
-                <span className="text-base font-black text-amber-400 block leading-none">
-                  {lang === 'bn' ? toBengaliDigits(String(timeLeft.hours).padStart(2, '0')) : String(timeLeft.hours).padStart(2, '0')}
-                </span>
-                <span className="text-[9px] text-slate-400 uppercase font-sans">hrs</span>
+              <div className="flex items-center gap-1 font-mono">
+                <div className="bg-slate-950 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 text-center min-w-[42px] shadow-inner">
+                  <span className="text-base font-black text-amber-400 block leading-none">
+                    {lang === 'bn' ? toBengaliDigits(String(timeLeft.hours).padStart(2, '0')) : String(timeLeft.hours).padStart(2, '0')}
+                  </span>
+                  <span className="text-[9px] text-slate-400 uppercase font-sans">hrs</span>
+                </div>
+                <span className="text-amber-400 font-bold">:</span>
+                <div className="bg-slate-950 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 text-center min-w-[42px] shadow-inner">
+                  <span className="text-base font-black text-amber-400 block leading-none">
+                    {lang === 'bn' ? toBengaliDigits(String(timeLeft.minutes).padStart(2, '0')) : String(timeLeft.minutes).padStart(2, '0')}
+                  </span>
+                  <span className="text-[9px] text-slate-400 uppercase font-sans">min</span>
+                </div>
+                <span className="text-amber-400 font-bold">:</span>
+                <div className="bg-slate-950 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 text-center min-w-[42px] shadow-inner">
+                  <span className="text-base font-black text-amber-400 block leading-none">
+                    {lang === 'bn' ? toBengaliDigits(String(timeLeft.seconds).padStart(2, '0')) : String(timeLeft.seconds).padStart(2, '0')}
+                  </span>
+                  <span className="text-[9px] text-slate-400 uppercase font-sans">sec</span>
+                </div>
               </div>
-              <span className="text-amber-400 font-bold">:</span>
-              <div className="bg-slate-950 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 text-center min-w-[42px] shadow-inner">
-                <span className="text-base font-black text-amber-400 block leading-none">
-                  {lang === 'bn' ? toBengaliDigits(String(timeLeft.minutes).padStart(2, '0')) : String(timeLeft.minutes).padStart(2, '0')}
-                </span>
-                <span className="text-[9px] text-slate-400 uppercase font-sans">min</span>
-              </div>
-              <span className="text-amber-400 font-bold">:</span>
-              <div className="bg-slate-950 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 text-center min-w-[42px] shadow-inner">
-                <span className="text-base font-black text-amber-400 block leading-none">
-                  {lang === 'bn' ? toBengaliDigits(String(timeLeft.seconds).padStart(2, '0')) : String(timeLeft.seconds).padStart(2, '0')}
-                </span>
-                <span className="text-[9px] text-slate-400 uppercase font-sans">sec</span>
-              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 pl-2 border-l border-white/10">
+              <button
+                onClick={() => scrollFlash('left')}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+                aria-label="Previous flash deals"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                onClick={() => scrollFlash('right')}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+                aria-label="Next flash deals"
+              >
+                <ChevronRight size={16} />
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Flash Deals Products Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+        {/* Flash Deals Products Slider */}
+        <div
+          ref={sliderRef}
+          className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto pb-3 snap-x snap-mandatory custom-scrollbar"
+        >
           {flashProducts.map((p) => {
             const discountPct = calculateDiscount(p.price, p.discountPrice);
             const soldPct = p.soldPercent || 65;
@@ -111,7 +139,7 @@ export const FlashDeals = () => {
             return (
               <div
                 key={p.id}
-                className="group relative bg-slate-900/90 rounded-2xl border border-white/10 hover:border-emerald-500/60 p-4 transition-all duration-300 hover:shadow-xl hover:shadow-emerald-950/50 flex flex-col justify-between"
+                className="group relative snap-start shrink-0 w-72 sm:w-80 bg-slate-900/90 rounded-2xl border border-white/10 hover:border-emerald-500/60 p-4 transition-all duration-300 hover:shadow-xl hover:shadow-emerald-950/50 flex flex-col justify-between"
               >
                 <div>
                   {/* Image Wrap */}

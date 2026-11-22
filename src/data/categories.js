@@ -131,17 +131,17 @@ export const CATEGORIES = [
 ];
 
 export const BRANDS = [
-  { id: 'soft-dew', name: 'Soft Dew BD', logo: '✂️', origin: 'Bangladesh Pro' },
-  { id: 'jaguar', name: 'Jaguar Solingen', logo: '🇩🇪', origin: 'Germany' },
-  { id: 'toni-guy', name: 'Toni & Guy', logo: '🇬🇧', origin: 'UK' },
-  { id: 'kemei', name: 'Kemei Professional', logo: '⚡', origin: 'Global' },
-  { id: 'vgr', name: 'VGR Voyager', logo: '💈', origin: 'Global' },
-  { id: 'crystal', name: 'Crystal Professional', logo: '💎', origin: 'Italy Formula' },
-  { id: 'rons', name: "Ron's Active Care", logo: '🌿', origin: 'Bangkok' },
-  { id: 'bs-scissors', name: 'BS Scissors VIP', logo: '🏆', origin: 'Japan Spec' },
-  { id: 'gillette', name: 'Gillette Professional', logo: '🪒', origin: 'USA' },
-  { id: 'enchen', name: 'Enchen Xiaomi Eco', logo: '🔋', origin: 'Tech Pro' },
-  { id: 'cps', name: 'CPS Hair Doctor', logo: '🧪', origin: 'Korea' }
+  { id: 'soft-dew', name: 'Soft Dew BD', icon: 'Sparkles', origin: 'Bangladesh Pro' },
+  { id: 'jaguar', name: 'Jaguar Solingen', icon: 'Scissors', origin: 'Germany' },
+  { id: 'toni-guy', name: 'Toni & Guy', icon: 'Award', origin: 'UK' },
+  { id: 'kemei', name: 'Kemei Professional', icon: 'Zap', origin: 'Global' },
+  { id: 'vgr', name: 'VGR Voyager', icon: 'Crown', origin: 'Global' },
+  { id: 'crystal', name: 'Crystal Professional', icon: 'Gem', origin: 'Italy Formula' },
+  { id: 'rons', name: "Ron's Active Care", icon: 'Leaf', origin: 'Bangkok' },
+  { id: 'bs-scissors', name: 'BS Scissors VIP', icon: 'Trophy', origin: 'Japan Spec' },
+  { id: 'gillette', name: 'Gillette Professional', icon: 'ShieldCheck', origin: 'USA' },
+  { id: 'enchen', name: 'Enchen Xiaomi Eco', icon: 'BatteryCharging', origin: 'Tech Pro' },
+  { id: 'cps', name: 'CPS Hair Doctor', icon: 'FlaskConical', origin: 'Korea' }
 ];
 
 export const TRUST_BADGES = [

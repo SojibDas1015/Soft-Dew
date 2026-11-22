@@ -57,7 +57,7 @@ export const ProductDetailModal = () => {
     const text = encodeURIComponent(
       `Hello Soft Dew, I want to order this product:\nProduct: ${product.name}\nPrice: BDT ${product.discountPrice || product.price}\nQuantity: ${quantity}\nVariant: ${selectedVariant}`
     );
-    window.open(`https://wa.me/8801511008100?text=${text}`, '_blank');
+    window.open(`https://wa.me/8801787876695?text=${text}`, '_blank');
   };
 
   const handleShare = () => {

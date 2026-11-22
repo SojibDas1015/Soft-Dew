@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   Sparkles, 
   Search, 
@@ -11,7 +11,17 @@ import {
   Layers,
   Phone,
   Flame,
-  Award
+  Award,
+  Zap,
+  Crown,
+  Gem,
+  Leaf,
+  Trophy,
+  ShieldCheck,
+  BatteryCharging,
+  FlaskConical,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { HeroBanner } from './HeroBanner';
@@ -19,8 +29,22 @@ import { TrustBanner } from '../common/TrustBanner';
 import { CategoryScroller } from './CategoryScroller';
 import { FlashDeals } from './FlashDeals';
 import { ProductCard } from './ProductCard';
-import { BRANDS } from '../../data/categories';
+import { BRANDS, CATEGORIES } from '../../data/categories';
 import { toBengaliDigits } from '../../utils/formatters';
+
+const BRAND_ICON_MAP = {
+  Sparkles,
+  Scissors,
+  Award,
+  Zap,
+  Crown,
+  Gem,
+  Leaf,
+  Trophy,
+  ShieldCheck,
+  BatteryCharging,
+  FlaskConical
+};
 
 export const Storefront = () => {
   const { 
@@ -36,6 +60,17 @@ export const Storefront = () => {
   } = useStore();
 
   const [sortBy, setSortBy] = useState('featured');
+  const brandSliderRef = useRef(null);
+
+  const scrollBrandSlider = (dir) => {
+    if (!brandSliderRef.current) return;
+    brandSliderRef.current.scrollBy({ left: dir === 'left' ? -300 : 300, behavior: 'smooth' });
+  };
+
+  const selectedCategoryObj = CATEGORIES.find((c) => c.id === selectedCategory);
+  const selectedCategoryLabel = selectedCategoryObj
+    ? (lang === 'bn' ? selectedCategoryObj.nameBn : selectedCategoryObj.nameEn)
+    : selectedCategory.toUpperCase();
 
   // Filter products by search, category, and brand
   const filteredProducts = products.filter((p) => {
@@ -103,7 +138,7 @@ export const Storefront = () => {
 
                 <div className="flex flex-wrap items-center gap-3">
                   <a
-                    href="https://wa.me/8801511008100?text=Hello%20SoftDew%2C%20I%20am%20interested%20in%20the%20All-in-One%20Salon%20Setup%20Package"
+                    href="https://wa.me/8801787876695?text=Hello%20SoftDew%2C%20I%20am%20interested%20in%20the%20All-in-One%20Salon%20Setup%20Package"
                     target="_blank"
                     rel="noreferrer"
                     className="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center gap-2 shadow-lg shadow-amber-400/20 transition-all active:scale-95"
@@ -141,7 +176,7 @@ export const Storefront = () => {
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                 {selectedCategory === 'all'
                   ? (lang === 'bn' ? 'সবচেয়ে বেশি বিক্রি হয়েছে ও নির্বাচিত পণ্য' : 'Bestsellers & Complete Collection')
-                  : (lang === 'bn' ? `${selectedCategory.toUpperCase()} কালেকশন` : `${selectedCategory.toUpperCase()} Selection`)}
+                  : (lang === 'bn' ? `${selectedCategoryLabel} কালেকশন` : `${selectedCategoryLabel} Selection`)}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 {lang === 'bn' 
@@ -194,20 +229,23 @@ export const Storefront = () => {
             >
               {lang === 'bn' ? 'সব ব্র্যান্ড' : 'All Brands'}
             </button>
-            {BRANDS.map((b) => (
-              <button
-                key={b.id}
-                onClick={() => setSelectedBrand(b.name)}
-                className={`px-3 py-1.5 rounded-xl font-semibold shrink-0 transition-all flex items-center gap-1 ${
-                  selectedBrand === b.name
-                    ? 'bg-teal-700 text-white shadow-xs'
-                    : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300'
-                }`}
-              >
-                <span>{b.logo}</span>
-                <span>{b.name}</span>
-              </button>
-            ))}
+            {BRANDS.map((b) => {
+              const BrandIcon = BRAND_ICON_MAP[b.icon] || Sparkles;
+              return (
+                <button
+                  key={b.id}
+                  onClick={() => setSelectedBrand(b.name)}
+                  className={`px-3 py-1.5 rounded-xl font-semibold shrink-0 transition-all flex items-center gap-1.5 ${
+                    selectedBrand === b.name
+                      ? 'bg-teal-700 text-white shadow-xs'
+                      : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300'
+                  }`}
+                >
+                  <BrandIcon size={13} className={selectedBrand === b.name ? 'text-white' : 'text-teal-700 dark:text-teal-400'} />
+                  <span>{b.name}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Active Search / Filter Indicator */}
@@ -256,36 +294,63 @@ export const Storefront = () => {
         </div>
       </section>
 
-      {/* 7. Brand Partners Grid (SalonixBD: আমাদের ব্র্যান্ড পার্টনার) */}
+      {/* 7. Brand Partners Slider */}
       <section className="py-12 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
         <div className="container mx-auto px-4">
-          <div className="text-center max-w-xl mx-auto mb-8">
-            <span className="text-xs font-bold text-teal-700 dark:text-teal-400 uppercase tracking-wider block mb-1">
-              {lang === 'bn' ? '১০০% অরিজিনাল ব্র্যান্ড' : 'Direct Manufacturer Partners'}
-            </span>
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-              {lang === 'bn' ? 'আমাদের অফিসিয়াল ব্র্যান্ড পার্টনার' : 'Our Trusted Brand Partners'}
-            </h3>
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div>
+              <span className="text-xs font-bold text-teal-700 dark:text-teal-400 uppercase tracking-wider block mb-1">
+                {lang === 'bn' ? '১০০% অরিজিনাল ব্র্যান্ড' : 'Direct Manufacturer Partners'}
+              </span>
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                {lang === 'bn' ? 'আমাদের অফিসিয়াল ব্র্যান্ড পার্টনার' : 'Our Trusted Brand Partners'}
+              </h3>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => scrollBrandSlider('left')}
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-teal-600 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors"
+                aria-label="Scroll brands left"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                onClick={() => scrollBrandSlider('right')}
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-teal-600 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors"
+                aria-label="Scroll brands right"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 sm:gap-4">
-            {BRANDS.map((brand) => (
-              <div
-                key={brand.id}
-                onClick={() => {
-                  setSelectedBrand(brand.name);
-                  const prodSection = document.getElementById('products-catalog-section');
-                  if (prodSection) prodSection.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 hover:border-teal-500 hover:shadow-md transition-all cursor-pointer text-center group"
-              >
-                <div className="text-2xl mb-1.5 group-hover:scale-110 transition-transform">{brand.logo}</div>
-                <h4 className="font-bold text-xs text-slate-800 dark:text-slate-200 group-hover:text-teal-600 transition-colors">
-                  {brand.name}
-                </h4>
-                <span className="text-[10px] text-slate-400">{brand.origin}</span>
-              </div>
-            ))}
+          <div
+            ref={brandSliderRef}
+            className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto pb-2 snap-x snap-mandatory custom-scrollbar"
+          >
+            {BRANDS.map((brand) => {
+              const BrandIcon = BRAND_ICON_MAP[brand.icon] || Sparkles;
+              return (
+                <div
+                  key={brand.id}
+                  onClick={() => {
+                    setSelectedBrand(brand.name);
+                    const prodSection = document.getElementById('products-catalog-section');
+                    if (prodSection) prodSection.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="snap-start shrink-0 w-40 sm:w-44 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 hover:border-teal-500 hover:shadow-md transition-all cursor-pointer text-center group flex flex-col items-center justify-center"
+                >
+                  <div className="w-11 h-11 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
+                    <BrandIcon size={20} />
+                  </div>
+                  <h4 className="font-bold text-xs text-slate-800 dark:text-slate-200 group-hover:text-teal-600 transition-colors">
+                    {brand.name}
+                  </h4>
+                  <span className="text-[10px] text-slate-400 mt-0.5">{brand.origin}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

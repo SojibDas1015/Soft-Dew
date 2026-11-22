@@ -11,29 +11,36 @@ export const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Col 1: Brand Info */}
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-700 to-teal-500 text-white flex items-center justify-center font-bold">
-                <Scissors size={18} />
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/logo.jpg"
+                alt="Soft Dew"
+                className="w-11 h-11 rounded-full object-cover shadow-md border border-slate-700 bg-white"
+              />
+              <div>
+                <span className="font-black text-xl text-white tracking-tight block leading-none">
+                  Soft<span className="text-emerald-400">Dew</span> BD
+                </span>
+                <span className="text-[10px] text-rose-300 tracking-widest uppercase font-semibold">
+                  Beauty Solution
+                </span>
               </div>
-              <span className="font-black text-xl text-white tracking-tight">
-                Soft<span className="text-emerald-400">Dew</span> BD
-              </span>
             </div>
 
             <p className="text-slate-400 text-xs leading-relaxed">
               {lang === 'bn' 
-                ? 'বাংলাদেশের সর্ববৃহৎ সেলুন আইটেম বিক্রয়ের নির্ভরযোগ্য অনলাইন শপ। সেলুনের প্রয়োজনীয় কাঁচি, ট্রিমার, হেয়ার কালার ও ফার্নিচার এখন এক জায়গায়।'
+                ? 'বাংলাদেশের সর্ববৃহৎ সেলুন ও বিউটি আইটেম বিক্রয়ের নির্ভরযোগ্য অনলাইন শপ। সেলুনের প্রয়োজনীয় কাঁচি, ট্রিমার, হেয়ার কালার ও ফার্নিচার এখন এক জায়গায়।'
                 : "Bangladesh's largest reliable online marketplace for professional barber tools, scissors, hair care, and salon setups."}
             </p>
 
             <div className="pt-2 space-y-1.5 text-xs text-slate-300">
-              <a href="tel:+8801511008100" className="flex items-center gap-2 hover:text-emerald-400 transition-colors">
+              <a href="tel:+8801787876695" className="flex items-center gap-2 hover:text-emerald-400 transition-colors">
                 <Phone size={14} className="text-emerald-400" />
-                <span>+880 1511-008100 (Hotline)</span>
+                <span>01787876695 (Hotline)</span>
               </a>
-              <a href="https://wa.me/8801511008100" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-emerald-400 transition-colors">
+              <a href="https://wa.me/8801787876695" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-emerald-400 transition-colors">
                 <span className="text-emerald-400 font-bold">WA</span>
-                <span>WhatsApp Order & Support</span>
+                <span>WhatsApp: 01787876695</span>
               </a>
               <div className="flex items-center gap-2">
                 <MapPin size={14} className="text-emerald-400" />
@@ -119,7 +126,7 @@ export const Footer = () => {
                 </button>
               </li>
               <li>
-                <a href="https://wa.me/8801511008100?text=I%20want%20to%20apply%20as%20a%20supplier" target="_blank" rel="noreferrer" className="hover:text-emerald-400 transition-colors">
+                <a href="https://wa.me/8801787876695?text=I%20want%20to%20apply%20as%20a%20supplier" target="_blank" rel="noreferrer" className="hover:text-emerald-400 transition-colors">
                   {lang === 'bn' ? 'সেল অন সফট ডিউ (ভেন্ডর অনবোর্ডিং)' : 'Sell on Soft Dew'}
                 </a>
               </li>

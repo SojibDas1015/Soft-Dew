@@ -308,8 +308,8 @@ export const CheckoutModal = () => {
                   <div className="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
                     <p className="text-[11px] text-slate-500">
                       {lang === 'bn' 
-                        ? `মার্চেন্ট নম্বর 01511-008100 এ মোট ${formatPrice(grandTotal, currency, lang)} Send Money/Payment করুন এবং নিচের বক্সে TrxID দিন:` 
-                        : `Send BDT ${grandTotal} to 01511-008100 and enter your Transaction ID below:`}
+                        ? `মার্চেন্ট নম্বর 01787876695 এ মোট ${formatPrice(grandTotal, currency, lang)} Send Money/Payment করুন এবং নিচের বক্সে TrxID দিন:` 
+                        : `Send BDT ${grandTotal} to 01787876695 and enter your Transaction ID below:`}
                     </p>
                     <div className="grid grid-cols-2 gap-2">
                       <input
