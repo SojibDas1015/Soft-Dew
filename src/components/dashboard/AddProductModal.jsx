@@ -114,11 +114,11 @@ export const AddProductModal = () => {
     reader.onload = (event) => {
       const img = new window.Image();
       img.onload = () => {
-        // Compress slightly via canvas to keep size performant
+        // Compress via canvas to ~30-50KB JPEG so database queries stay fast across all devices
         const canvas = document.createElement('canvas');
         let width = img.width;
         let height = img.height;
-        const maxDimension = 1200;
+        const maxDimension = 600;
 
         if (width > maxDimension || height > maxDimension) {
           if (width > height) {
@@ -133,9 +133,11 @@ export const AddProductModal = () => {
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
 
-        const compressedDataUrl = canvas.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.85);
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
         setCustomImage(compressedDataUrl);
       };
       img.src = event.target.result;

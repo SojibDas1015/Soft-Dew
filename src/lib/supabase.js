@@ -146,7 +146,7 @@ export const mapProductFromDb = (item) => {
     badgeEn: item.badge_en || '',
     trustNotes: item.trust_notes || '',
     image: item.image || '',
-    gallery: Array.isArray(item.gallery) ? item.gallery : (item.gallery ? [item.gallery] : [item.image]),
+    gallery: (Array.isArray(item.gallery) && item.gallery.length > 0) ? item.gallery : (item.image ? [item.image] : []),
     specs: item.specs || {},
     variants: Array.isArray(item.variants) ? item.variants : (item.variants ? [item.variants] : ['Standard']),
     description: item.description || '',
@@ -177,7 +177,7 @@ export const mapProductToDb = (product) => {
     badge_en: product.badgeEn || '',
     trust_notes: product.trustNotes || '',
     image: product.image || '',
-    gallery: product.gallery && product.gallery.length > 0 ? product.gallery : [product.image],
+    gallery: (product.gallery && product.gallery.length > 1) ? product.gallery : [],
     specs: product.specs || {},
     variants: product.variants && product.variants.length > 0 ? product.variants : ['Standard'],
     description: product.description || '',
@@ -326,7 +326,9 @@ export const dbUpdateProduct = async (id, fields) => {
     if (fields.stock !== undefined) dbPayload.stock = Number(fields.stock);
     if (fields.sku !== undefined) dbPayload.sku = fields.sku;
     if (fields.image !== undefined) dbPayload.image = fields.image;
-    if (fields.gallery !== undefined) dbPayload.gallery = fields.gallery;
+    if (fields.gallery !== undefined) {
+      dbPayload.gallery = (fields.gallery && fields.gallery.length > 1) ? fields.gallery : [];
+    }
     if (fields.variants !== undefined) dbPayload.variants = fields.variants;
     if (fields.description !== undefined) dbPayload.description = fields.description;
     if (fields.descriptionEn !== undefined) dbPayload.description_en = fields.descriptionEn;
