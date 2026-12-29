@@ -53,6 +53,7 @@ const compressImageFile = (file) => {
 
 export const AddProductModal = () => {
   const {
+    products,
     isAddProductModalOpen,
     setIsAddProductModalOpen,
     editingProduct,
@@ -62,6 +63,13 @@ export const AddProductModal = () => {
     lang,
     currency
   } = useStore();
+
+  const brandSuggestions = Array.from(
+    new Set([
+      ...BRANDS.map((b) => b.name),
+      ...products.map((p) => p.brand).filter(Boolean)
+    ])
+  );
 
   const [name, setName] = useState('');
   const [nameBn, setNameBn] = useState('');
@@ -198,7 +206,7 @@ export const AddProductModal = () => {
     const productPayload = {
       name: name.trim(),
       nameBn: nameBn.trim() || name.trim(),
-      brand,
+      brand: brand.trim() || 'Soft Dew BD',
       category,
       price: Number(price),
       discountPrice: discountPrice ? Number(discountPrice) : null,
@@ -311,17 +319,33 @@ export const AddProductModal = () => {
 
               <div>
                 <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                  {lang === 'bn' ? 'ব্র্যান্ড' : 'Brand Name'}
+                  {lang === 'bn' ? 'ব্র্যান্ড (লিখুন অথবা বাছাই করুন)' : 'Brand Name (Type or Select)'}
                 </label>
-                <select
-                  value={brand}
-                  onChange={(e) => setBrand(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none font-semibold"
-                >
-                  {BRANDS.map((b) => (
-                    <option key={b.id} value={b.name}>{b.name}</option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <input
+                    type="text"
+                    list="brand-suggestions"
+                    placeholder={lang === 'bn' ? 'ব্র্যান্ডের নাম লিখুন বা সিলেক্ট করুন...' : 'Type or select brand name...'}
+                    value={brand}
+                    onChange={(e) => setBrand(e.target.value)}
+                    className="w-full px-3.5 py-2.5 pr-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 font-semibold"
+                  />
+                  {brand && (
+                    <button
+                      type="button"
+                      onClick={() => setBrand('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                      title={lang === 'bn' ? 'মুছে নতুন ব্র্যান্ড লিখুন' : 'Clear to type new brand'}
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                  <datalist id="brand-suggestions">
+                    {brandSuggestions.map((brandName) => (
+                      <option key={brandName} value={brandName} />
+                    ))}
+                  </datalist>
+                </div>
               </div>
             </div>
 
