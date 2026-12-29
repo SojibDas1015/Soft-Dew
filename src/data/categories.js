@@ -86,7 +86,7 @@ export const CATEGORIES = [
     count: 42, 
     highlightBn: 'কার্বন অ্যান্টিস্ট্যাটিক', 
     highlightEn: 'Anti-Static Heat Resistant',
-    image: 'https://images.unsplash.com/photo-1590159763121-7c9ff3149e0a?auto=format&fit=crop&w=600&q=80'
+    image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80'
   },
   { 
     id: 'shaving-aftershave', 

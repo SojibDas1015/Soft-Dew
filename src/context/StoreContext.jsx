@@ -16,7 +16,10 @@ import {
   dbFetchBookings,
   dbInsertBooking,
   dbUpdateBookingStatus,
-  dbSeedInitialData
+  dbSeedInitialData,
+  dbFetchCategoryImages,
+  dbUpsertCategoryImage,
+  dbDeleteCategoryImage
 } from '../lib/supabase';
 
 const StoreContext = createContext();
@@ -318,6 +321,22 @@ export const StoreProvider = ({ children }) => {
     } catch {}
   }, [bookings]);
 
+  // 10. Custom Category Images (editable from Dashboard)
+  const [categoryImages, setCategoryImages] = useState(() => {
+    try {
+      const saved = localStorage.getItem('softdew_category_images');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('softdew_category_images', JSON.stringify(categoryImages));
+    } catch {}
+  }, [categoryImages]);
+
   // ==========================================
   // SUPABASE DATA FETCH & SYNC
   // ==========================================
@@ -329,10 +348,11 @@ export const StoreProvider = ({ children }) => {
 
     setIsDbLoading(true);
     try {
-      const [remoteProducts, remoteOrders, remoteBookings] = await Promise.all([
+      const [remoteProducts, remoteOrders, remoteBookings, remoteCatImages] = await Promise.all([
         dbFetchProducts(),
         dbFetchOrders(),
-        dbFetchBookings()
+        dbFetchBookings(),
+        dbFetchCategoryImages()
       ]);
 
       let connected = false;
@@ -353,6 +373,10 @@ export const StoreProvider = ({ children }) => {
         if (remoteBookings.length > 0) {
           setBookings(remoteBookings);
         }
+      }
+
+      if (remoteCatImages !== null && Object.keys(remoteCatImages).length > 0) {
+        setCategoryImages((prev) => ({ ...prev, ...remoteCatImages }));
       }
 
       setIsSupabaseActive(connected);
@@ -856,6 +880,39 @@ export const StoreProvider = ({ children }) => {
     );
   };
 
+  // ==========================================
+  // CATEGORY IMAGE OPERATIONS (Dashboard -> Storefront)
+  // ==========================================
+  const updateCategoryImage = async (categoryId, imageDataUrl) => {
+    setCategoryImages((prev) => ({ ...prev, [categoryId]: imageDataUrl }));
+    try {
+      await dbUpsertCategoryImage(categoryId, imageDataUrl);
+    } catch (err) {
+      console.warn('Category image Supabase sync failed:', err);
+    }
+    showToast(
+      lang === 'bn' ? 'ক্যাটাগরির ছবি সফলভাবে পরিবর্তন হয়েছে!' : 'Category image updated!',
+      'success'
+    );
+  };
+
+  const resetCategoryImage = async (categoryId) => {
+    setCategoryImages((prev) => {
+      const next = { ...prev };
+      delete next[categoryId];
+      return next;
+    });
+    try {
+      await dbDeleteCategoryImage(categoryId);
+    } catch (err) {
+      console.warn('Category image reset sync failed:', err);
+    }
+    showToast(
+      lang === 'bn' ? 'ক্যাটাগরির ডিফল্ট ছবি ফিরিয়ে আনা হয়েছে।' : 'Category image reset to default.',
+      'info'
+    );
+  };
+
   // Cart Calculations
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const cartSubtotal = cart.reduce((sum, item) => sum + item.effectivePrice * item.quantity, 0);
@@ -889,6 +946,7 @@ export const StoreProvider = ({ children }) => {
         // Data
         products,
         setProducts,
+        categoryImages,
         services,
         cart,
         wishlist,
@@ -958,6 +1016,8 @@ export const StoreProvider = ({ children }) => {
         updateProduct,
         deleteProduct,
         updateStock,
+        updateCategoryImage,
+        resetCategoryImage,
         placeOrder,
         updateOrderStatus,
         bookSalonService,

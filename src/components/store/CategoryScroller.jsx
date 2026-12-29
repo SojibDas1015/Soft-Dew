@@ -1,62 +1,17 @@
-import React, { useRef } from 'react';
-import { 
-  Sparkles, 
-  Droplets, 
-  Scissors, 
-  Palette, 
-  Zap, 
-  Wind, 
-  Smile, 
-  Shield, 
-  Cpu, 
-  Armchair,
-  Layers,
-  Flame,
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { LayoutGrid, ChevronUp, ArrowRight } from 'lucide-react';
 import { CATEGORIES } from '../../data/categories';
 import { useStore } from '../../context/StoreContext';
 import { toBengaliDigits } from '../../utils/formatters';
 
 export const CategoryScroller = () => {
-  const { selectedCategory, setSelectedCategory, products, lang } = useStore();
-  const sliderRef = useRef(null);
+  const { selectedCategory, setSelectedCategory, products, categoryImages, lang } = useStore();
+  const [showAll, setShowAll] = useState(false);
 
-  const iconMap = {
-    Sparkles: Sparkles,
-    Scissors: Scissors,
-    Zap: Zap,
-    Palette: Palette,
-    Droplets: Droplets,
-    Wind: Wind,
-    Flame: Flame,
-    Layers: Layers,
-    Smile: Smile,
-    Shield: Shield,
-    Cpu: Cpu,
-    Armchair: Armchair
-  };
-
-  const iconAccentMap = {
-    'all': 'bg-teal-100 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300',
-    'scissors-razors': 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300',
-    'trimmers-clippers': 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300',
-    'hair-color': 'bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300',
-    'scrubs-facial': 'bg-pink-100 text-pink-700 dark:bg-pink-950/70 dark:text-pink-300',
-    'masks-treatments': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
-    'hair-dryers': 'bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300',
-    'straighteners': 'bg-orange-100 text-orange-700 dark:bg-orange-950/70 dark:text-orange-300',
-    'combs-brushes': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300',
-    'shaving-aftershave': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950/70 dark:text-cyan-300',
-    'barber-accessories': 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-    'tech-tools': 'bg-violet-100 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300',
-    'salon-furniture': 'bg-teal-100 text-teal-800 dark:bg-teal-950/70 dark:text-teal-300'
-  };
+  const allCategories = CATEGORIES.filter((c) => c.id !== 'all');
+  const visibleCategories = showAll ? allCategories : allCategories.slice(0, 5);
 
   const getCount = (catId) => {
-    if (catId === 'all') return products.length;
     return products.filter((p) => p.category === catId).length;
   };
 
@@ -68,95 +23,132 @@ export const CategoryScroller = () => {
     }
   };
 
-  const scrollSlider = (direction) => {
-    if (!sliderRef.current) return;
-    const scrollAmount = direction === 'left' ? -320 : 320;
-    sliderRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-  };
-
   return (
-    <section className="py-6 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800">
+    <section className="py-7 bg-slate-50/80 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-800">
       <div className="container mx-auto px-4">
-        {/* Section Header with Slider Controls */}
+        {/* Section Header */}
         <div className="flex items-center justify-between gap-4 mb-4">
-          <div>
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-teal-700 dark:text-teal-400 uppercase tracking-wider mb-0.5">
-              <Layers size={13} />
-              <span>{lang === 'bn' ? 'ক্যাটাগরি অনুযায়ী খুঁজুন' : 'Browse Categories'}</span>
-            </div>
-            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
-              {lang === 'bn' ? 'সেলুন ও বিউটি ক্যাটাগরি' : 'Shop by Category'}
-            </h2>
-          </div>
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            {lang === 'bn' ? 'ক্যাটাগরি অনুযায়ী কিনুন' : 'Shop by Category'}
+          </h2>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => scrollSlider('left')}
-              className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-teal-600 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all active:scale-95"
-              aria-label="Scroll categories left"
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <button
-              onClick={() => scrollSlider('right')}
-              className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-teal-600 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all active:scale-95"
-              aria-label="Scroll categories right"
-            >
-              <ChevronRight size={16} />
-            </button>
+          <div className="flex items-center gap-3">
+            {showAll && (
+              <button
+                onClick={() => setShowAll(false)}
+                className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-400 flex items-center gap-1"
+              >
+                <ChevronUp size={14} />
+                <span>{lang === 'bn' ? 'সংক্ষিপ্ত করুন' : 'Show Less'}</span>
+              </button>
+            )}
             <button
               onClick={() => handleSelect('all')}
-              className="ml-1 text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1"
             >
-              <span>{lang === 'bn' ? 'সব দেখুন' : 'View All'}</span>
+              <span>{lang === 'bn' ? 'সব পণ্য' : 'All Products'}</span>
               <ArrowRight size={13} />
             </button>
           </div>
         </div>
 
-        {/* Compact Icon-Based Category Horizontal Slider */}
+        {/* Single-Line Grid (Collapsed) OR Full Grid (Expanded), ZERO Horizontal Scroll */}
         <div
-          ref={sliderRef}
-          className="flex items-stretch gap-2.5 overflow-x-auto pb-2 snap-x snap-mandatory custom-scrollbar"
+          className={
+            showAll
+              ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5'
+              : 'grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4'
+          }
         >
-          {CATEGORIES.map((cat) => {
+          {visibleCategories.map((cat, idx) => {
             const count = getCount(cat.id);
             const isSelected = selectedCategory === cat.id;
-            const Icon = iconMap[cat.icon] || Scissors;
-            const badgeStyle = iconAccentMap[cat.id] || 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300';
+            const imgSrc = categoryImages[cat.id] || cat.image;
+
+            // Keep exact 1 line on mobile (2 + 1 More), tablet (3 + 1 More), desktop (5 + 1 More)
+            let responsiveVisibility = '';
+            if (!showAll) {
+              if (idx === 2) responsiveVisibility = 'hidden sm:block';
+              if (idx >= 3) responsiveVisibility = 'hidden lg:block';
+            }
 
             return (
-              <button
+              <div
                 key={cat.id}
                 onClick={() => handleSelect(cat.id)}
-                className={`group snap-start shrink-0 w-32 sm:w-36 rounded-2xl border p-3 flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
+                className={`group relative aspect-square rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 bg-slate-900 ${responsiveVisibility} ${
                   isSelected
-                    ? 'bg-teal-700 border-teal-700 text-white shadow-md shadow-teal-700/20'
-                    : 'bg-slate-50/70 dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700/80 hover:border-teal-500 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm'
+                    ? 'ring-3 ring-teal-600 ring-offset-2 dark:ring-offset-slate-950 shadow-lg -translate-y-0.5'
+                    : 'shadow-sm hover:shadow-xl hover:-translate-y-1'
                 }`}
               >
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-2 transition-transform group-hover:scale-110 ${
-                  isSelected ? 'bg-white/20 text-white' : badgeStyle
-                }`}>
-                  <Icon size={20} strokeWidth={2.1} />
-                </div>
+                {/* Full-Bleed Card Image */}
+                <img
+                  src={imgSrc}
+                  alt={lang === 'bn' ? cat.nameBn : cat.nameEn}
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  loading="lazy"
+                />
 
-                <h3 className={`font-bold text-[11px] leading-snug line-clamp-2 min-h-[1.8rem] flex items-center ${
-                  isSelected ? 'text-white' : 'text-slate-800 dark:text-slate-100 group-hover:text-teal-700 dark:group-hover:text-teal-400'
-                }`}>
-                  {lang === 'bn' ? cat.nameBn : cat.nameEn}
-                </h3>
+                {/* Modern Gradient Scrim for Crisp White Text */}
+                <div
+                  className={`absolute inset-0 transition-opacity ${
+                    isSelected
+                      ? 'bg-gradient-to-t from-teal-950/95 via-teal-950/40 to-transparent'
+                      : 'bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent group-hover:from-teal-950/90'
+                  }`}
+                />
 
-                <span className={`mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  isSelected
-                    ? 'bg-white/20 text-white'
-                    : 'bg-white dark:bg-slate-700/80 text-slate-500 dark:text-slate-300 border border-slate-200/60 dark:border-slate-600/40'
-                }`}>
-                  {lang === 'bn' ? `${toBengaliDigits(count)} টি` : `${count}`}
+                {/* Top-Right Item Count Pill */}
+                <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-xs text-white text-[10px] font-bold border border-white/15">
+                  {lang === 'bn' ? `${toBengaliDigits(count)} টি` : count}
                 </span>
-              </button>
+
+                {/* Bottom Category Title */}
+                <div className="absolute inset-x-0 bottom-0 p-3 text-left">
+                  <h3 className="font-bold text-xs sm:text-sm text-white leading-snug line-clamp-2 drop-shadow-xs">
+                    {lang === 'bn' ? cat.nameBn : cat.nameEn}
+                  </h3>
+                </div>
+              </div>
             );
           })}
+
+          {/* Last Card in Single Row: Click to Show All Categories */}
+          {!showAll ? (
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="group relative aspect-square rounded-2xl overflow-hidden cursor-pointer bg-gradient-to-br from-teal-800 via-teal-700 to-emerald-700 text-white shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col items-center justify-center p-3 text-center"
+            >
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                <LayoutGrid size={22} className="text-white" />
+              </div>
+              <span className="font-black text-xs sm:text-sm text-white leading-tight">
+                {lang === 'bn' ? 'সব ক্যাটাগরি' : 'All Categories'}
+              </span>
+              <span className="text-[10px] sm:text-[11px] text-teal-100 mt-1 font-semibold flex items-center gap-1">
+                <span>{lang === 'bn' ? `${toBengaliDigits(allCategories.length)}টি দেখুন` : `View ${allCategories.length}`}</span>
+                <ArrowRight size={11} className="group-hover:translate-x-0.5 transition-transform" />
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowAll(false)}
+              className="group relative aspect-square rounded-2xl overflow-hidden cursor-pointer bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-white transition-all duration-300 flex flex-col items-center justify-center p-3 text-center border border-slate-300 dark:border-slate-700"
+            >
+              <div className="w-11 h-11 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center mb-2 shadow-xs">
+                <ChevronUp size={22} className="text-teal-700 dark:text-teal-400" />
+              </div>
+              <span className="font-black text-xs sm:text-sm leading-tight">
+                {lang === 'bn' ? 'কম দেখুন' : 'Show Less'}
+              </span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-semibold">
+                {lang === 'bn' ? '১ লাইনে ফিরুন' : 'Collapse row'}
+              </span>
+            </button>
+          )}
         </div>
       </div>
     </section>

@@ -298,9 +298,9 @@ export const INITIAL_PRODUCTS = [
     badge: 'হিট রেজিস্ট্যান্ট',
     badgeEn: 'Heat Resistant',
     trustNotes: '২৩০ ডিগ্রি সেলসিয়াস হিট রেজিস্ট্যান্ট • কার্বন ফাইবার ম্যাটেরিয়াল',
-    image: 'https://images.unsplash.com/photo-1590159763121-7c9ff3149e0a?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80',
     gallery: [
-      'https://images.unsplash.com/photo-1590159763121-7c9ff3149e0a?auto=format&fit=crop&w=800&q=80'
+      'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80'
     ],
     specs: {
       pieces: '10 Specific Salon Combs in Rollup Case',

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   ArrowLeft,
   Star, 
@@ -15,7 +15,8 @@ import {
   Award,
   Sparkles,
   Headphones,
-  ChevronRight
+  ChevronRight,
+  ChevronLeft
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { CATEGORIES } from '../../data/categories';
@@ -39,17 +40,27 @@ export const ProductDetailModal = () => {
 
   const product = selectedProductForDetail;
 
-  const [activeImg, setActiveImg] = useState('');
+  const [activeImgIndex, setActiveImgIndex] = useState(0);
   const [selectedVariant, setSelectedVariant] = useState('Standard');
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('specs');
+  const thumbRowRef = useRef(null);
+
+  const galleryImages = useMemo(() => {
+    if (!product) return [];
+    const list = Array.isArray(product.gallery) && product.gallery.length > 0
+      ? product.gallery.filter(Boolean)
+      : (product.image ? [product.image] : []);
+    if (product.image && !list.includes(product.image)) {
+      return [product.image, ...list];
+    }
+    return list;
+  }, [product]);
 
   // Sync local view state and scroll smoothly to top whenever product changes
   useEffect(() => {
     if (product) {
-      setActiveImg(
-        product.gallery && product.gallery.length > 0 ? product.gallery[0] : product.image
-      );
+      setActiveImgIndex(0);
       setSelectedVariant(
         product.variants && product.variants.length > 0 ? product.variants[0] : 'Standard'
       );
@@ -60,6 +71,23 @@ export const ProductDetailModal = () => {
   }, [product?.id]);
 
   if (!product) return null;
+
+  const activeImg = galleryImages[activeImgIndex] || product.image;
+
+  const handlePrevImage = () => {
+    if (galleryImages.length <= 1) return;
+    setActiveImgIndex((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
+  };
+
+  const handleNextImage = () => {
+    if (galleryImages.length <= 1) return;
+    setActiveImgIndex((prev) => (prev + 1) % galleryImages.length);
+  };
+
+  const scrollThumbs = (dir) => {
+    if (!thumbRowRef.current) return;
+    thumbRowRef.current.scrollBy({ left: dir === 'left' ? -160 : 160, behavior: 'smooth' });
+  };
 
   const isWishlisted = isInWishlist(product.id);
   const discountPct = calculateDiscount(product.price, product.discountPrice);
@@ -154,44 +182,103 @@ export const ProductDetailModal = () => {
         {/* 2. Main Product Detail Card */}
         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Left Column: Gallery + Trust Badges (5 Cols) */}
-            <div className="lg:col-span-5 space-y-4">
-              <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            {/* Left Column: Daraz-Style Gallery Slider + Trust Badges (5 Cols) */}
+            <div className="lg:col-span-5 space-y-3.5">
+              {/* Main Image Stage with Left/Right Slider Controls */}
+              <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 group">
                 <img
-                  src={activeImg || product.image}
+                  src={activeImg}
                   alt={product.name}
-                  className="w-full h-full object-cover transition-all"
+                  className="w-full h-full object-cover transition-all duration-300"
                 />
                 {discountPct > 0 && (
-                  <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-xl bg-rose-600 text-white font-extrabold text-xs shadow-md">
+                  <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-xl bg-rose-600 text-white font-extrabold text-xs shadow-md z-10">
                     -{discountPct}% OFF
                   </span>
                 )}
                 <button
                   onClick={() => toggleWishlist(product)}
-                  className="absolute top-3.5 right-3.5 w-10 h-10 rounded-full bg-white/90 dark:bg-slate-900/90 hover:scale-105 flex items-center justify-center shadow-md transition-transform"
+                  className="absolute top-3.5 right-3.5 w-10 h-10 rounded-full bg-white/90 dark:bg-slate-900/90 hover:scale-105 flex items-center justify-center shadow-md transition-transform z-10"
                   title="Wishlist"
                 >
                   <Heart size={18} className={isWishlisted ? 'fill-rose-500 text-rose-500' : 'text-slate-600 dark:text-slate-300'} />
                 </button>
+
+                {/* Slide Prev/Next Buttons on Main Photo (when multiple images exist) */}
+                {galleryImages.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevImage}
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center shadow-md transition-all backdrop-blur-xs"
+                      aria-label="Previous image"
+                    >
+                      <ChevronLeft size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextImage}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center shadow-md transition-all backdrop-blur-xs"
+                      aria-label="Next image"
+                    >
+                      <ChevronRight size={18} />
+                    </button>
+
+                    {/* Image Counter Badge */}
+                    <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-xs text-white text-[11px] font-bold">
+                      {lang === 'bn'
+                        ? `${toBengaliDigits(activeImgIndex + 1)} / ${toBengaliDigits(galleryImages.length)}`
+                        : `${activeImgIndex + 1} / ${galleryImages.length}`}
+                    </span>
+                  </>
+                )}
               </div>
 
-              {/* Thumbnail Row */}
-              {product.gallery && product.gallery.length > 1 && (
-                <div className="flex gap-2.5 overflow-x-auto pb-1">
-                  {product.gallery.map((imgUrl, i) => (
+              {/* Daraz-Style Small Thumbnails Slider Row Directly Below Main Photo */}
+              {galleryImages.length > 0 && (
+                <div className="relative flex items-center gap-1.5">
+                  {galleryImages.length > 4 && (
                     <button
-                      key={i}
-                      onClick={() => setActiveImg(imgUrl)}
-                      className={`w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
-                        activeImg === imgUrl
-                          ? 'border-teal-600 ring-2 ring-teal-500/20'
-                          : 'border-slate-200 dark:border-slate-700 opacity-70 hover:opacity-100'
-                      }`}
+                      type="button"
+                      onClick={() => scrollThumbs('left')}
+                      className="w-7 h-14 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 transition-colors"
+                      aria-label="Scroll thumbnails left"
                     >
-                      <img src={imgUrl} alt="" className="w-full h-full object-cover" />
+                      <ChevronLeft size={15} />
                     </button>
-                  ))}
+                  )}
+
+                  <div
+                    ref={thumbRowRef}
+                    className="flex items-center gap-2 overflow-x-auto py-1 px-0.5 custom-scrollbar flex-1"
+                  >
+                    {galleryImages.map((imgUrl, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setActiveImgIndex(i)}
+                        onMouseEnter={() => setActiveImgIndex(i)}
+                        className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden border-2 shrink-0 transition-all cursor-pointer bg-slate-50 dark:bg-slate-800 ${
+                          activeImgIndex === i
+                            ? 'border-teal-600 ring-2 ring-teal-500/25 opacity-100 scale-[1.03]'
+                            : 'border-slate-200 dark:border-slate-700 opacity-65 hover:opacity-100 hover:border-teal-400'
+                        }`}
+                      >
+                        <img src={imgUrl} alt={`Thumbnail ${i + 1}`} className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+
+                  {galleryImages.length > 4 && (
+                    <button
+                      type="button"
+                      onClick={() => scrollThumbs('right')}
+                      className="w-7 h-14 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 transition-colors"
+                      aria-label="Scroll thumbnails right"
+                    >
+                      <ChevronRight size={15} />
+                    </button>
+                  )}
                 </div>
               )}
 

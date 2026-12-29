@@ -72,10 +72,38 @@ CREATE TABLE IF NOT EXISTS public.bookings (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 4. Enable Row Level Security (RLS)
+-- 4. Create CATEGORY_SETTINGS Table (for custom category card images)
+CREATE TABLE IF NOT EXISTS public.category_settings (
+    id TEXT PRIMARY KEY,
+    image TEXT NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 5. Enable Row Level Security (RLS)
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bookings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.category_settings ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public can view category settings" ON public.category_settings;
+CREATE POLICY "Public can view category settings"
+    ON public.category_settings FOR SELECT
+    USING (true);
+
+DROP POLICY IF EXISTS "Allow category settings upsert" ON public.category_settings;
+CREATE POLICY "Allow category settings upsert"
+    ON public.category_settings FOR INSERT
+    WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow category settings update" ON public.category_settings;
+CREATE POLICY "Allow category settings update"
+    ON public.category_settings FOR UPDATE
+    USING (true);
+
+DROP POLICY IF EXISTS "Allow category settings delete" ON public.category_settings;
+CREATE POLICY "Allow category settings delete"
+    ON public.category_settings FOR DELETE
+    USING (true);
 
 -- 5. Policies for Products (Everyone can view, anon/authenticated can modify)
 DROP POLICY IF EXISTS "Public can view products" ON public.products;

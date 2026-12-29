@@ -546,3 +546,47 @@ export const dbSeedInitialData = async (initialProducts, initialOrders = [], ini
     };
   }
 };
+
+// 13. Category Settings (Custom Category Card Images)
+export const dbFetchCategoryImages = async () => {
+  const client = getSupabaseClient();
+  if (!client) return null;
+
+  try {
+    const { data, error } = await client.from('category_settings').select('id, image');
+    if (error) return null;
+    const map = {};
+    (data || []).forEach((row) => {
+      if (row.id && row.image) map[row.id] = row.image;
+    });
+    return map;
+  } catch {
+    return null;
+  }
+};
+
+export const dbUpsertCategoryImage = async (categoryId, image) => {
+  const client = getSupabaseClient();
+  if (!client) return false;
+
+  try {
+    const { error } = await client
+      .from('category_settings')
+      .upsert([{ id: categoryId, image }], { onConflict: 'id' });
+    return !error;
+  } catch {
+    return false;
+  }
+};
+
+export const dbDeleteCategoryImage = async (categoryId) => {
+  const client = getSupabaseClient();
+  if (!client) return false;
+
+  try {
+    const { error } = await client.from('category_settings').delete().eq('id', categoryId);
+    return !error;
+  } catch {
+    return false;
+  }
+};

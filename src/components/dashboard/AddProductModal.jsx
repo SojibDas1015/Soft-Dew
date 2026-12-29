@@ -2,119 +2,24 @@ import React, { useState, useEffect } from 'react';
 import { 
   X, 
   Plus, 
-  Sparkles, 
   Image as ImageIcon, 
-  ShieldCheck, 
-  Tag, 
-  DollarSign, 
-  Layers, 
-  Zap, 
   Scissors,
-  Check,
   Eye,
   Upload,
-  Trash2
+  Star
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
-import { PRESET_IMAGE_OPTIONS } from '../../data/initialProducts';
 import { CATEGORIES, BRANDS } from '../../data/categories';
-import { formatPrice, calculateDiscount } from '../../utils/formatters';
+import { formatPrice, calculateDiscount, toBengaliDigits } from '../../utils/formatters';
 
-export const AddProductModal = () => {
-  const {
-    isAddProductModalOpen,
-    setIsAddProductModalOpen,
-    editingProduct,
-    setEditingProduct,
-    addProduct,
-    updateProduct,
-    lang,
-    currency
-  } = useStore();
-
-  const [name, setName] = useState('');
-  const [nameBn, setNameBn] = useState('');
-  const [brand, setBrand] = useState('Soft Dew BD');
-  const [category, setCategory] = useState('scissors-razors');
-  const [price, setPrice] = useState('');
-  const [discountPrice, setDiscountPrice] = useState('');
-  const [stock, setStock] = useState('30');
-  const [sku, setSku] = useState('');
-  const [image, setImage] = useState(PRESET_IMAGE_OPTIONS[0].url);
-  const [customImage, setCustomImage] = useState('');
-  const [description, setDescription] = useState('');
-  const [specsNotes, setSpecsNotes] = useState('Pro Japanese Steel • Ergonomic Crane Grip');
-  const [howToUse, setHowToUse] = useState('');
-  const [variantsStr, setVariantsStr] = useState('Standard Size, Pro Edition');
-  const [isFeatured, setIsFeatured] = useState(false);
-  const [isFlashDeal, setIsFlashDeal] = useState(false);
-
-  // Populate when editing
-  useEffect(() => {
-    if (editingProduct) {
-      setName(editingProduct.name || '');
-      setNameBn(editingProduct.nameBn || '');
-      setBrand(editingProduct.brand || 'Soft Dew BD');
-      setCategory(editingProduct.category || 'scissors-razors');
-      setPrice(editingProduct.price ? String(editingProduct.price) : '');
-      setDiscountPrice(editingProduct.discountPrice ? String(editingProduct.discountPrice) : '');
-      setStock(editingProduct.stock ? String(editingProduct.stock) : '25');
-      setSku(editingProduct.sku || '');
-      setImage(editingProduct.image || PRESET_IMAGE_OPTIONS[0].url);
-      setDescription(editingProduct.description || '');
-      setSpecsNotes(editingProduct.trustNotes || '');
-      setHowToUse(editingProduct.howToUse || '');
-      setVariantsStr(editingProduct.variants ? editingProduct.variants.join(', ') : 'Standard');
-      setIsFeatured(editingProduct.isFeatured || false);
-      setIsFlashDeal(editingProduct.isFlashDeal || false);
-    } else {
-      resetForm();
-    }
-  }, [editingProduct, isAddProductModalOpen]);
-
-  const resetForm = () => {
-    setName('');
-    setNameBn('');
-    setBrand('Soft Dew BD');
-    setCategory('scissors-razors');
-    setPrice('');
-    setDiscountPrice('');
-    setStock('30');
-    setSku('');
-    setImage(PRESET_IMAGE_OPTIONS[1].url);
-    setCustomImage('');
-    setDescription('');
-    setSpecsNotes('Pro Japanese Steel • Ergonomic Crane Grip');
-    setHowToUse('');
-    setVariantsStr('Standard Size, Pro Edition');
-    setIsFeatured(false);
-    setIsFlashDeal(false);
-  };
-
-  if (!isAddProductModalOpen) return null;
-
-  const handleClose = () => {
-    setIsAddProductModalOpen(false);
-    setEditingProduct(null);
-  };
-
-  const activeImg = customImage.trim() || image;
-  const discountPct = calculateDiscount(Number(price) || 0, Number(discountPrice) || null);
-
-  const handleFileUpload = (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      alert(lang === 'bn' ? 'অনুগ্রহ করে একটি ছবি ফাইল নির্বাচন করুন' : 'Please select an image file');
-      return;
-    }
-
+const compressImageFile = (file) => {
+  return new Promise((resolve, reject) => {
     const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read file'));
     reader.onload = (event) => {
       const img = new window.Image();
+      img.onerror = () => reject(new Error('Invalid image file'));
       img.onload = () => {
-        // Compress via canvas to ~30-50KB JPEG so database queries stay fast across all devices
         const canvas = document.createElement('canvas');
         let width = img.width;
         let height = img.height;
@@ -138,11 +43,141 @@ export const AddProductModal = () => {
         ctx.drawImage(img, 0, 0, width, height);
 
         const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
-        setCustomImage(compressedDataUrl);
+        resolve(compressedDataUrl);
       };
       img.src = event.target.result;
     };
     reader.readAsDataURL(file);
+  });
+};
+
+export const AddProductModal = () => {
+  const {
+    isAddProductModalOpen,
+    setIsAddProductModalOpen,
+    editingProduct,
+    setEditingProduct,
+    addProduct,
+    updateProduct,
+    lang,
+    currency
+  } = useStore();
+
+  const [name, setName] = useState('');
+  const [nameBn, setNameBn] = useState('');
+  const [brand, setBrand] = useState('Soft Dew BD');
+  const [category, setCategory] = useState('scissors-razors');
+  const [price, setPrice] = useState('');
+  const [discountPrice, setDiscountPrice] = useState('');
+  const [stock, setStock] = useState('30');
+  const [sku, setSku] = useState('');
+  const [images, setImages] = useState([]);
+  const [isUploadingImages, setIsUploadingImages] = useState(false);
+  const [description, setDescription] = useState('');
+  const [specsNotes, setSpecsNotes] = useState('Pro Japanese Steel • Ergonomic Crane Grip');
+  const [howToUse, setHowToUse] = useState('');
+  const [variantsStr, setVariantsStr] = useState('Standard Size, Pro Edition');
+  const [isFeatured, setIsFeatured] = useState(false);
+  const [isFlashDeal, setIsFlashDeal] = useState(false);
+
+  const resetForm = () => {
+    setName('');
+    setNameBn('');
+    setBrand('Soft Dew BD');
+    setCategory('scissors-razors');
+    setPrice('');
+    setDiscountPrice('');
+    setStock('30');
+    setSku('');
+    setImages([]);
+    setDescription('');
+    setSpecsNotes('Pro Japanese Steel • Ergonomic Crane Grip');
+    setHowToUse('');
+    setVariantsStr('Standard Size, Pro Edition');
+    setIsFeatured(false);
+    setIsFlashDeal(false);
+  };
+
+  // Populate when editing
+  useEffect(() => {
+    if (editingProduct) {
+      setName(editingProduct.name || '');
+      setNameBn(editingProduct.nameBn || '');
+      setBrand(editingProduct.brand || 'Soft Dew BD');
+      setCategory(editingProduct.category || 'scissors-razors');
+      setPrice(editingProduct.price ? String(editingProduct.price) : '');
+      setDiscountPrice(editingProduct.discountPrice ? String(editingProduct.discountPrice) : '');
+      setStock(editingProduct.stock ? String(editingProduct.stock) : '25');
+      setSku(editingProduct.sku || '');
+
+      const existingImgs = Array.isArray(editingProduct.gallery) && editingProduct.gallery.length > 0
+        ? editingProduct.gallery.filter(Boolean)
+        : (editingProduct.image ? [editingProduct.image] : []);
+      if (editingProduct.image && !existingImgs.includes(editingProduct.image)) {
+        existingImgs.unshift(editingProduct.image);
+      }
+      setImages(existingImgs);
+
+      setDescription(editingProduct.description || '');
+      setSpecsNotes(editingProduct.trustNotes || '');
+      setHowToUse(editingProduct.howToUse || '');
+      setVariantsStr(editingProduct.variants ? editingProduct.variants.join(', ') : 'Standard');
+      setIsFeatured(editingProduct.isFeatured || false);
+      setIsFlashDeal(editingProduct.isFlashDeal || false);
+    } else {
+      resetForm();
+    }
+  }, [editingProduct, isAddProductModalOpen]);
+
+  if (!isAddProductModalOpen) return null;
+
+  const handleClose = () => {
+    setIsAddProductModalOpen(false);
+    setEditingProduct(null);
+  };
+
+  const activeImg = images[0] || '';
+  const discountPct = calculateDiscount(Number(price) || 0, Number(discountPrice) || null);
+
+  const handleMultiFileUpload = async (e) => {
+    const fileList = Array.from(e.target.files || []);
+    if (fileList.length === 0) return;
+
+    const validFiles = fileList.filter((f) => f.type.startsWith('image/'));
+    if (validFiles.length === 0) {
+      alert(lang === 'bn' ? 'অনুগ্রহ করে সঠিক ছবি ফাইল নির্বাচন করুন' : 'Please select valid image files');
+      return;
+    }
+
+    const remainingSlots = Math.max(0, 8 - images.length);
+    const filesToProcess = validFiles.slice(0, remainingSlots);
+    if (validFiles.length > remainingSlots) {
+      alert(lang === 'bn' ? 'একটি পণ্যের জন্য সর্বোচ্চ ৮টি ছবি আপলোড করা যাবে' : 'Maximum 8 images allowed per product');
+    }
+
+    setIsUploadingImages(true);
+    try {
+      const compressedList = await Promise.all(filesToProcess.map(compressImageFile));
+      setImages((prev) => [...prev, ...compressedList]);
+    } catch {
+      alert(lang === 'bn' ? 'ছবি প্রসেস করতে সমস্যা হয়েছে, আবার চেষ্টা করুন' : 'Failed to process image');
+    } finally {
+      setIsUploadingImages(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveImage = (indexToRemove) => {
+    setImages((prev) => prev.filter((_, idx) => idx !== indexToRemove));
+  };
+
+  const handleSetMainImage = (indexToPromote) => {
+    if (indexToPromote === 0) return;
+    setImages((prev) => {
+      const next = [...prev];
+      const [chosen] = next.splice(indexToPromote, 1);
+      return [chosen, ...next];
+    });
   };
 
   const handleSubmit = (e) => {
@@ -150,6 +185,11 @@ export const AddProductModal = () => {
 
     if (!name.trim() || !price) {
       alert(lang === 'bn' ? 'পণ্যের নাম ও মূল্য পূরণ করা বাধ্যতামূলক।' : 'Product name and price are required.');
+      return;
+    }
+
+    if (images.length === 0) {
+      alert(lang === 'bn' ? 'অনুগ্রহ করে পণ্যের কমপক্ষে ১টি আসল ছবি আপলোড করুন।' : 'Please upload at least 1 product image.');
       return;
     }
 
@@ -164,8 +204,8 @@ export const AddProductModal = () => {
       discountPrice: discountPrice ? Number(discountPrice) : null,
       stock: Number(stock) || 0,
       sku: sku.trim() || `SLX-${category.substring(0, 3).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`,
-      image: activeImg,
-      gallery: [activeImg],
+      image: images[0],
+      gallery: images,
       trustNotes: specsNotes || 'High performance salon specification standard',
       description: description || 'Professional salon-grade item curated for barber shops and beauty parlors.',
       howToUse: howToUse || 'Use according to salon equipment operating guidelines.',
@@ -345,94 +385,114 @@ export const AddProductModal = () => {
               </div>
             </div>
 
-            {/* Preset Images Gallery Picker */}
+            {/* Multiple Real Product Images Upload (Zero Dummy Presets!) */}
             <div>
-              <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1.5">
-                {lang === 'bn' ? 'পণ্যের ছবি বাছাই করুন (প্রিসেট গ্যালারি):' : 'Select Product Photo (Preset Salon Gallery):'}
-              </label>
-              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-2">
-                {PRESET_IMAGE_OPTIONS.map((opt, i) => (
-                  <div
-                    key={i}
-                    onClick={() => { setImage(opt.url); setCustomImage(''); }}
-                    className={`relative aspect-square rounded-xl overflow-hidden cursor-pointer border-2 transition-all ${
-                      image === opt.url && !customImage
-                        ? 'border-teal-600 ring-2 ring-teal-500/20 shadow-sm'
-                        : 'border-slate-200 dark:border-slate-700 opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={opt.url} alt={opt.name} className="w-full h-full object-cover" />
-                    {image === opt.url && !customImage && (
-                      <div className="absolute inset-0 bg-teal-600/30 flex items-center justify-center text-white">
-                        <Check size={14} className="stroke-[3]" />
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="font-bold text-slate-700 dark:text-slate-300">
+                  {lang === 'bn' ? 'পণ্যের ছবি আপলোড করুন (একাধিক ছবি দেয়া যাবে) *' : 'Upload Product Images (Multiple Supported) *'}
+                </label>
+                <span className="text-[11px] font-semibold text-teal-700 dark:text-teal-400">
+                  {lang === 'bn' ? `${toBengaliDigits(images.length)} / ৮ টি ছবি` : `${images.length} / 8 images`}
+                </span>
+              </div>
+
+              <input
+                type="file"
+                id="multi-product-image-upload"
+                accept="image/*"
+                multiple
+                onChange={handleMultiFileUpload}
+                className="hidden"
+              />
+
+              {images.length === 0 ? (
+                <label
+                  htmlFor="multi-product-image-upload"
+                  className="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-teal-500 dark:hover:border-teal-400 bg-slate-50 dark:bg-slate-800/40 cursor-pointer transition-all group"
+                >
+                  <div className="w-11 h-11 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-400 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                    <Upload size={20} />
+                  </div>
+                  <span className="font-bold text-xs text-slate-800 dark:text-slate-200">
+                    {isUploadingImages
+                      ? (lang === 'bn' ? 'ছবি আপলোড হচ্ছে...' : 'Processing images...')
+                      : (lang === 'bn' ? 'ডিভাইস থেকে একাধিক আসল ছবি বাছাই করুন' : 'Select one or multiple real photos from device')}
+                  </span>
+                  <span className="text-[11px] text-slate-400 mt-1">
+                    {lang === 'bn' ? 'JPG, PNG, WEBP • একসাথে একাধিক ছবি সিলেক্ট করা যাবে' : 'JPG, PNG, WEBP • Hold Ctrl/Tap multiple to upload gallery'}
+                  </span>
+                </label>
+              ) : (
+                <div className="p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/30 space-y-2.5">
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                    {images.map((imgSrc, idx) => (
+                      <div
+                        key={idx}
+                        className={`relative aspect-square rounded-xl overflow-hidden border-2 bg-white dark:bg-slate-900 group ${
+                          idx === 0
+                            ? 'border-teal-600 ring-2 ring-teal-500/20'
+                            : 'border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        <img
+                          src={imgSrc}
+                          alt={`Product ${idx + 1}`}
+                          onClick={() => handleSetMainImage(idx)}
+                          className="w-full h-full object-cover cursor-pointer"
+                          title={idx === 0 ? 'Main photo' : 'Click to set as main photo'}
+                        />
+
+                        {/* Main cover badge or Promote button */}
+                        {idx === 0 ? (
+                          <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-teal-700 text-white text-[9px] font-bold flex items-center gap-0.5 shadow-xs">
+                            <Star size={9} className="fill-amber-300 text-amber-300" />
+                            <span>{lang === 'bn' ? 'প্রধান' : 'Main'}</span>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleSetMainImage(idx)}
+                            className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/65 hover:bg-teal-700 text-white text-[9px] font-bold opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            {lang === 'bn' ? 'প্রধান করুন' : 'Set Main'}
+                          </button>
+                        )}
+
+                        {/* Remove individual photo */}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage(idx)}
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-xs transition-colors"
+                          title={lang === 'bn' ? 'ছবিটি সরান' : 'Remove photo'}
+                        >
+                          <X size={11} />
+                        </button>
                       </div>
+                    ))}
+
+                    {/* Add More Photos Tile */}
+                    {images.length < 8 && (
+                      <label
+                        htmlFor="multi-product-image-upload"
+                        className="aspect-square rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 hover:border-teal-600 dark:hover:border-teal-400 bg-white/70 dark:bg-slate-800/60 flex flex-col items-center justify-center cursor-pointer text-slate-500 hover:text-teal-700 dark:hover:text-teal-400 transition-colors p-2 text-center"
+                      >
+                        <Plus size={18} className="mb-1" />
+                        <span className="text-[10px] font-bold leading-tight">
+                          {isUploadingImages
+                            ? (lang === 'bn' ? 'যোগ হচ্ছে...' : 'Adding...')
+                            : (lang === 'bn' ? 'আরও ছবি' : 'Add More')}
+                        </span>
+                      </label>
                     )}
                   </div>
-                ))}
-              </div>
 
-              {/* Direct Image File Upload */}
-              <div className="mt-2.5">
-                <input
-                  type="file"
-                  id="custom-product-image-upload"
-                  accept="image/*"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-
-                {customImage ? (
-                  <div className="flex items-center justify-between p-3 rounded-xl border border-teal-500/50 bg-teal-50/50 dark:bg-teal-950/20">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={customImage}
-                        alt="Uploaded preview"
-                        className="w-11 h-11 rounded-lg object-cover border border-teal-500/30 shrink-0"
-                      />
-                      <div>
-                        <span className="text-xs font-bold text-teal-800 dark:text-teal-300 block">
-                          {lang === 'bn' ? '✓ কাস্টম ছবি আপলোড হয়েছে' : '✓ Custom image uploaded'}
-                        </span>
-                        <span className="text-[11px] text-slate-400">
-                          {lang === 'bn' ? 'এই ছবিটি পণ্যের ছবি হিসেবে ব্যবহৃত হবে' : 'This photo will be used as the product image'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <label
-                        htmlFor="custom-product-image-upload"
-                        className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold text-[11px] cursor-pointer transition-colors"
-                      >
-                        {lang === 'bn' ? 'পরিবর্তন করুন' : 'Change'}
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => setCustomImage('')}
-                        className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/40 transition-colors"
-                        title={lang === 'bn' ? 'ছবিটি সরান' : 'Remove image'}
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <label
-                    htmlFor="custom-product-image-upload"
-                    className="flex flex-col items-center justify-center p-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-teal-500 dark:hover:border-teal-400 bg-slate-50 dark:bg-slate-800/40 cursor-pointer transition-all group"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-400 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
-                      <Upload size={18} />
-                    </div>
-                    <span className="font-bold text-xs text-slate-800 dark:text-slate-200">
-                      {lang === 'bn' ? 'ডিভাইস থেকে সরাসরি ছবি আপলোড করুন' : 'Upload image directly from device'}
-                    </span>
-                    <span className="text-[10px] text-slate-400 mt-0.5">
-                      {lang === 'bn' ? 'JPG, PNG, WEBP (ক্লিক করে ছবি বাছাই করুন)' : 'JPG, PNG, WEBP (Click to select photo)'}
-                    </span>
-                  </label>
-                )}
-              </div>
+                  <p className="text-[10px] text-slate-400">
+                    {lang === 'bn'
+                      ? 'টিপস: যেকোনো ছবিতে ক্লিক করে সেটিকে পণ্যের প্রধান ছবি হিসেবে সেট করতে পারবেন।'
+                      : 'Tip: Click any thumbnail to set it as the main cover photo.'}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Technical Specs Notes */}
@@ -493,7 +553,8 @@ export const AddProductModal = () => {
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full py-3.5 px-4 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-teal-700/20 active:scale-98 transition-all mt-4"
+              disabled={isUploadingImages}
+              className="w-full py-3.5 px-4 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-teal-700/20 active:scale-98 transition-all mt-4 disabled:opacity-50"
             >
               <Plus size={16} />
               <span>
@@ -514,8 +575,18 @@ export const AddProductModal = () => {
 
               {/* Mock Product Card */}
               <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-md">
-                <div className="relative aspect-square bg-slate-100 dark:bg-slate-800">
-                  <img src={activeImg} alt="Preview" className="w-full h-full object-cover" />
+                <div className="relative aspect-square bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                  {activeImg ? (
+                    <img src={activeImg} alt="Preview" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="text-center p-4 text-slate-400">
+                      <ImageIcon size={32} className="mx-auto mb-1.5 opacity-50" />
+                      <span className="text-[11px] font-medium block">
+                        {lang === 'bn' ? 'ছবি আপলোড করুন' : 'Upload product photo'}
+                      </span>
+                    </div>
+                  )}
+
                   {discountPct > 0 && (
                     <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-rose-600 text-white font-extrabold text-[10px]">
                       -{discountPct}%
@@ -524,6 +595,11 @@ export const AddProductModal = () => {
                   {isFlashDeal && (
                     <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px]">
                       ⚡ FLASH
+                    </span>
+                  )}
+                  {images.length > 1 && (
+                    <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-bold">
+                      {lang === 'bn' ? `${toBengaliDigits(images.length)}টি ছবি` : `${images.length} photos`}
                     </span>
                   )}
                 </div>
@@ -552,8 +628,8 @@ export const AddProductModal = () => {
             <div className="mt-4 p-3 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900/60 text-[11px] text-teal-900 dark:text-teal-200">
               <span className="font-bold block mb-0.5">{lang === 'bn' ? 'তাত্ক্ষণিক সিঙ্ক:' : 'Instant Sync:'}</span>
               {lang === 'bn' 
-                ? 'পণ্য যুক্ত করার সাথে সাথে এটি স্টোরফ্রন্ট, সার্চ বার ও ক্যাটাগরিতে শো করবে।' 
-                : 'Products added here instantly sync to the customer storefront and search index.'}
+                ? 'একাধিক ছবি যোগ করলে প্রোডাক্ট পেজে দারাজের মতো স্লাইডার ও নিচে ছোট প্রিভিউ দেখাবে।' 
+                : 'Multiple images automatically create a slideable Daraz-style gallery on the product page.'}
             </div>
           </div>
         </div>

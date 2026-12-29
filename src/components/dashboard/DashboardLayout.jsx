@@ -12,7 +12,8 @@ import {
   Database,
   LogOut,
   UserCheck,
-  ShieldCheck
+  ShieldCheck,
+  Image as ImageIcon
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { DashboardOverview } from './DashboardOverview';
@@ -21,6 +22,7 @@ import { OrderManagement } from './OrderManagement';
 import { BookingManagement } from './BookingManagement';
 import { AddProductModal } from './AddProductModal';
 import { SupabaseSettings } from './SupabaseSettings';
+import { CategoryImageManagement } from './CategoryImageManagement';
 
 export const DashboardLayout = () => {
   const {
@@ -155,6 +157,20 @@ export const DashboardLayout = () => {
             </button>
 
             <button
+              onClick={() => setDashboardTab('categories')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all shrink-0 ${
+                dashboardTab === 'categories'
+                  ? 'bg-teal-700 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              <ImageIcon size={15} />
+              <span>
+                {lang === 'bn' ? 'ক্যাটাগরি ছবি' : 'Category Images'}
+              </span>
+            </button>
+
+            <button
               onClick={() => setDashboardTab('orders')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all shrink-0 ${
                 dashboardTab === 'orders'
@@ -204,6 +220,7 @@ export const DashboardLayout = () => {
       <main className="container mx-auto px-4 py-6">
         {dashboardTab === 'overview' && <DashboardOverview />}
         {dashboardTab === 'products' && <ProductManagement />}
+        {dashboardTab === 'categories' && <CategoryImageManagement />}
         {dashboardTab === 'orders' && <OrderManagement />}
         {dashboardTab === 'bookings' && <BookingManagement />}
         {dashboardTab === 'supabase' && <SupabaseSettings />}
